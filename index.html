@@ -834,31 +834,56 @@ html, body {
   border-bottom: 1px solid var(--color-border-secondary);
 }
 .reader-item-title { font-size: 13px; font-weight: 700; color: var(--color-text-primary); }
-.reader-item-link { font-size: 12px; color: #185FA5; text-decoration: none; padding: 4px 8px; white-space: nowrap; }
-.reader-item-frame-wrap { position: relative; height: 70vh; min-height: 380px; background: #fff; }
-.reader-item-frame { width: 100%; height: 100%; border: none; display: block; }
-.reader-item-fallback {
-  position: absolute;
-  inset: 0;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 24px;
-  text-align: center;
-  background: #fff;
+.reader-tabs {
+  display: flex;
+  margin: 12px 14px 0;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 8px;
+  overflow: hidden;
 }
-.reader-item-fallback.show { display: flex; }
-.reader-fallback-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
-.reader-open-new {
+.reader-tab {
+  flex: 1;
+  padding: 9px 4px;
+  background: #fff;
+  border: none;
+  border-right: 1px solid var(--color-border-secondary);
   font-size: 13px;
-  padding: 10px 18px;
+  font-family: var(--font-sans);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  min-height: 38px;
+}
+.reader-tab:last-child { border-right: none; }
+.reader-tab.active { background: #185FA5; color: #fff; font-weight: 600; }
+.reader-verses {
+  padding: 14px 18px 24px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--color-text-primary);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.reader-verses p { margin: 0 0 6px; }
+.reader-verses sup {
+  font-size: 11px;
+  color: #185FA5;
+  font-weight: 600;
+  margin-right: 5px;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.45em;
+}
+.reader-msg { padding: 32px 0; text-align: center; font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+.reader-retry {
+  margin-top: 10px;
+  font-size: 13px;
+  padding: 8px 16px;
   border-radius: var(--border-radius-md);
+  border: none;
   background: #185FA5;
   color: #fff;
-  text-decoration: none;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  cursor: pointer;
 }
 
 .day-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
@@ -1573,16 +1598,6 @@ function getBibleUrl(passage) {
   return `https://prs.app/ko/bible/${code}.${chap}.nkrv`;
 }
 
-// 안드로이드에 설치된 '공동체 성경 읽기' 앱으로 열기 시도 (설치 안 되어 있거나 실패하면 웹 주소로 자동 이동)
-const PRS_ANDROID_PACKAGE = 'org.wdprs.prsbible';
-const IS_ANDROID = /Android/i.test(navigator.userAgent||'');
-function getBibleAppUrl(passage) {
-  const url = getBibleUrl(passage);
-  if (!url || !IS_ANDROID) return url;
-  const noScheme = url.replace(/^https:\/\//, '');
-  return `intent://${noScheme}#Intent;scheme=https;package=${PRS_ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(url)};end`;
-}
-
 // 온누리 공동체 성경읽기 유튜브 플레이리스트 (2026)
 const YOUTUBE_URL = 'https://www.youtube.com/playlist?list=PLDTIobzU1vjPKxJZFUSpylAPoPgENMj6w';
 
@@ -1598,9 +1613,70 @@ function getYouTubeUrl() {
   return YOUTUBE_URL;
 }
 
+// ===== 성경 본문: GOODTV 온라인성경 (우리말성경 · 개역개정 · NIV) =====
+// 1) 같은 사이트의 /api/bible (Vercel 서버 함수, api/bible.js) 로 먼저 요청
+// 2) 실패하면 휴대폰 브라우저가 GOODTV에 직접 요청
+const GOODTV_BOOKS="창 출 레 민 신 수 삿 룻 삼상 삼하 열상 열하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계".split(' ');
+const BIBLE_VERSIONS=[{id:7,name:'우리말성경'},{id:0,name:'개역개정'},{id:5,name:'NIV'}];
+const VERSION_KEY='bible2026_version';
+let readerVersionIdx=0;
+try{const v=parseInt(localStorage.getItem(VERSION_KEY),10);if(v>=0&&v<BIBLE_VERSIONS.length)readerVersionIdx=v;}catch(e){}
+const bibleCache={};
+
+function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function parseChapterRef(passage){
+  const m=String(passage||'').trim().match(/^([가-힣]+)\s+(\d+)/);
+  if(!m)return null;
+  const abbr=m[1]==='시편'?'시':m[1];
+  const idx=GOODTV_BOOKS.indexOf(abbr);
+  if(idx<0)return null;
+  return{code:idx+1,chapter:parseInt(m[2],10)};
+}
+
+function goodtvDirectUrl(code,chapter){
+  const v=BIBLE_VERSIONS.map(x=>x.id);
+  return `https://api.goodtv.co.kr/onlinebible/bibleread/read-all?version1=${v[0]}&version2=${v[1]}&version3=${v[2]}&bible_code=${code}&jang=${chapter}`;
+}
+
+function normalizeGoodtv(json){
+  const d=json&&json.data&&json.data.data;
+  if(!d)throw new Error('본문 데이터 형식이 올바르지 않습니다.');
+  return['version1','version2','version3'].map((k,i)=>({
+    name:(d[k]&&d[k].version_name)||BIBLE_VERSIONS[i].name,
+    verses:((d[k]&&d[k].content)||[]).map(c=>({n:c.jul,text:c.text}))
+  }));
+}
+
+function fetchChapter(passage){
+  const ref=parseChapterRef(passage);
+  if(!ref)return Promise.reject(new Error('본문 형식을 읽을 수 없습니다.'));
+  const key=`${ref.code}:${ref.chapter}`;
+  if(bibleCache[key])return bibleCache[key];
+  const p=(async()=>{
+    let versions;
+    try{
+      const r=await fetch(`/api/bible?code=${ref.code}&jang=${ref.chapter}`);
+      const j=await r.json();
+      if(!r.ok)throw new Error(j.error||'서버 오류');
+      versions=j.versions;
+    }catch(first){
+      const r=await fetch(goodtvDirectUrl(ref.code,ref.chapter));
+      if(!r.ok)throw new Error(`성경 서버 응답 오류 (${r.status})`);
+      versions=normalizeGoodtv(await r.json());
+    }
+    if(!versions||!versions.length||!versions.some(v=>v.verses&&v.verses.length))throw new Error('본문이 비어 있습니다.');
+    return versions;
+  })();
+  bibleCache[key]=p;
+  p.catch(()=>{delete bibleCache[key];});
+  return p;
+}
+
 // 성경읽기 리더 (앱을 나가지 않고 오늘 본문을 세로로 이어서 읽기)
 let readerItems=[];
-let readerFallbackTimers=[];
+let readerData=[];   // 항목별 {data, err}
+let readerToken=0;   // 리더를 닫거나 다시 열면 이전 요청 결과는 무시
 
 function openReader(items,startIdx){
   readerItems=items.slice();
@@ -1610,11 +1686,9 @@ function openReader(items,startIdx){
 }
 
 function closeReader(){
+  readerToken++;
   document.getElementById('reader-overlay').classList.remove('open');
   document.body.style.overflow='';
-  readerFallbackTimers.forEach(t=>clearTimeout(t));
-  readerFallbackTimers=[];
-  // iframe을 완전히 제거해 혹시 재생 중이던 오디오도 함께 정지시킴
   document.getElementById('reader-list').innerHTML='';
   document.getElementById('reader-jump').innerHTML='';
 }
@@ -1625,50 +1699,78 @@ function scrollReaderTo(idx){
   document.querySelectorAll('.reader-jump-chip').forEach((c,i)=>{c.classList.toggle('active',i===idx);});
 }
 
-function renderReader(startIdx){
-  document.getElementById('reader-title').textContent=`오늘의 성경 · ${readerItems.length}장`;
-  readerFallbackTimers.forEach(t=>clearTimeout(t));
-  readerFallbackTimers=[];
+function renderReaderItemBody(i){
+  const tabsEl=document.getElementById(`reader-tabs-${i}`);
+  const box=document.getElementById(`reader-verses-${i}`);
+  if(!tabsEl||!box)return;
+  tabsEl.querySelectorAll('.reader-tab').forEach((t,ti)=>t.classList.toggle('active',ti===readerVersionIdx));
+  const st=readerData[i]||{};
+  if(st.err){
+    box.innerHTML=`<div class="reader-msg">본문을 불러오지 못했어요.<br>${escHtml(st.err)}<br><button class="reader-retry" data-idx="${i}">다시 시도</button></div>`;
+    box.querySelector('.reader-retry').addEventListener('click',()=>loadReaderItem(i));
+    return;
+  }
+  if(!st.data){box.innerHTML='<div class="reader-msg">불러오는 중…</div>';return;}
+  const v=st.data[readerVersionIdx]||st.data[0];
+  if(!v||!v.verses||!v.verses.length){box.innerHTML='<div class="reader-msg">이 번역본은 본문이 없어요.</div>';return;}
+  box.innerHTML=v.verses.map(x=>`<p><sup>${escHtml(x.n)}</sup>${escHtml(x.text)}</p>`).join('');
+}
 
-  const jumpHtml=readerItems.map((p,i)=>`<button class="reader-jump-chip${i===startIdx?' active':''}" data-idx="${i}">${p}</button>`).join('');
+function loadReaderItem(i){
+  const token=readerToken;
+  readerData[i]={};
+  renderReaderItemBody(i);
+  fetchChapter(readerItems[i]).then(data=>{
+    if(token!==readerToken)return;
+    readerData[i]={data};
+    renderReaderItemBody(i);
+  }).catch(e=>{
+    if(token!==readerToken)return;
+    readerData[i]={err:(e&&e.message)||'알 수 없는 오류'};
+    renderReaderItemBody(i);
+  });
+}
+
+// 번역본 탭: 하나를 바꾸면 화면의 모든 장이 같은 번역본으로 바뀌고, 다음에 열 때도 기억함
+function setReaderVersion(idx,anchorI){
+  if(idx===readerVersionIdx)return;
+  const anchor=document.getElementById(`reader-item-${anchorI}`);
+  const before=anchor?anchor.getBoundingClientRect().top:0;
+  readerVersionIdx=idx;
+  try{localStorage.setItem(VERSION_KEY,String(idx));}catch(e){}
+  readerItems.forEach((_,i)=>renderReaderItemBody(i));
+  if(anchor){
+    const after=anchor.getBoundingClientRect().top;
+    document.getElementById('reader-list').scrollTop+=after-before;
+  }
+}
+
+function renderReader(startIdx){
+  readerToken++;
+  readerData=readerItems.map(()=>({}));
+  document.getElementById('reader-title').textContent=`오늘의 성경 · ${readerItems.length}장`;
+
+  const jumpHtml=readerItems.map((p,i)=>`<button class="reader-jump-chip${i===startIdx?' active':''}" data-idx="${i}">${escHtml(p)}</button>`).join('');
   document.getElementById('reader-jump').innerHTML=jumpHtml;
   document.querySelectorAll('.reader-jump-chip').forEach(btn=>{
     btn.addEventListener('click',()=>scrollReaderTo(parseInt(btn.dataset.idx,10)));
   });
 
-  const listHtml=readerItems.map((passage,i)=>{
-    const url=getBibleUrl(passage);
-    const appUrl=getBibleAppUrl(passage);
-    const extLink=IS_ANDROID
-      ?`<a class="reader-item-link" href="${appUrl||'#'}">📱 앱으로 열기</a>`
-      :`<a class="reader-item-link" href="${url||'#'}" target="_blank" rel="noopener">새 탭 ↗</a>`;
-    return `<div class="reader-item" id="reader-item-${i}">
+  const tabsHtml=i=>BIBLE_VERSIONS.map((v,vi)=>`<button class="reader-tab" data-item="${i}" data-ver="${vi}">${v.name}</button>`).join('');
+  const listHtml=readerItems.map((passage,i)=>`<div class="reader-item" id="reader-item-${i}">
       <div class="reader-item-header">
-        <span class="reader-item-title">${passage}</span>
-        ${extLink}
+        <span class="reader-item-title">${escHtml(passage)}</span>
       </div>
-      <div class="reader-item-frame-wrap">
-        <iframe class="reader-item-frame" id="reader-item-frame-${i}" src="${url||'about:blank'}" title="${passage}"></iframe>
-        <div class="reader-item-fallback" id="reader-item-fallback-${i}">
-          <div class="reader-fallback-text">외부 사이트 보안 정책으로 인해<br>이 화면에 표시되지 않을 수 있어요.</div>
-          <a class="reader-open-new" href="${url||'#'}" target="_blank" rel="noopener">새 탭에서 열기</a>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-  document.getElementById('reader-list').innerHTML=listHtml;
-
-  readerItems.forEach((passage,i)=>{
-    const url=getBibleUrl(passage);
-    if(!url)return;
-    const frame=document.getElementById(`reader-item-frame-${i}`);
-    const fallback=document.getElementById(`reader-item-fallback-${i}`);
-    // 외부 사이트가 프레임 삽입을 차단하면 감지가 어려우므로, 일정 시간 후 대체 안내를 보여줌
-    const timer=setTimeout(()=>{fallback.classList.add('show');},3000);
-    readerFallbackTimers.push(timer);
-    frame.addEventListener('load',()=>{clearTimeout(timer);},{once:true});
+      <div class="reader-tabs" id="reader-tabs-${i}">${tabsHtml(i)}</div>
+      <div class="reader-verses" id="reader-verses-${i}"></div>
+    </div>`).join('');
+  const listEl=document.getElementById('reader-list');
+  listEl.innerHTML=listHtml;
+  listEl.querySelectorAll('.reader-tab').forEach(btn=>{
+    btn.addEventListener('click',()=>setReaderVersion(parseInt(btn.dataset.ver,10),parseInt(btn.dataset.item,10)));
   });
 
+  readerItems.forEach((_,i)=>loadReaderItem(i));
   requestAnimationFrame(()=>scrollReaderTo(startIdx||0));
 }
 
