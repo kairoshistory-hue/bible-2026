@@ -819,7 +819,7 @@ html, body {
   white-space: nowrap;
 }
 .reader-jump-chip.active { background: #185FA5; color: #fff; border-color: #185FA5; }
-.reader-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #e5e7eb; min-height: 0; }
+.reader-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #e5e7eb; min-height: 0; overflow-anchor: none; }
 .reader-item { background: #fff; margin-bottom: 8px; }
 .reader-item-header {
   display: flex;
@@ -834,27 +834,43 @@ html, body {
   border-bottom: 1px solid var(--color-border-secondary);
 }
 .reader-item-title { font-size: 13px; font-weight: 700; color: var(--color-text-primary); }
-.reader-tabs {
+.reader-versions {
   display: flex;
-  margin: 12px 14px 0;
-  border: 1px solid var(--color-border-secondary);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.reader-tab {
-  flex: 1;
-  padding: 9px 4px;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
   background: #fff;
-  border: none;
-  border-right: 1px solid var(--color-border-secondary);
-  font-size: 13px;
-  font-family: var(--font-sans);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  min-height: 38px;
+  border-bottom: 1px solid var(--color-border-secondary);
+  flex-shrink: 0;
 }
-.reader-tab:last-child { border-right: none; }
-.reader-tab.active { background: #185FA5; color: #fff; font-weight: 600; }
+.reader-ver-btn {
+  flex: 1;
+  padding: 7px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-secondary);
+  background: #fff;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.reader-ver-btn.on { background: #185FA5; border-color: #185FA5; color: #fff; font-weight: 600; }
+.reader-ver-btn.on::before { content: '✓ '; }
+.reader-col-labels {
+  display: none;
+  gap: 12px;
+  padding: 6px 18px;
+  background: #F5F8FC;
+  border-bottom: 1px solid var(--color-border-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  color: #185FA5;
+  flex-shrink: 0;
+}
+.reader-col-labels.show { display: grid; }
+.reader-col-labels.cols-3 { padding: 6px 12px; gap: 10px; }
 .reader-verses {
   padding: 14px 18px 24px;
   font-size: 16px;
@@ -864,6 +880,13 @@ html, body {
   overflow-wrap: break-word;
 }
 .reader-verses p { margin: 0 0 6px; }
+/* 여러 번역본을 열로 나란히 (절 번호 기준으로 줄 맞춤) */
+.reader-verses.cols-2 { font-size: 14.5px; line-height: 1.7; }
+.reader-verses.cols-3 { font-size: 13px; line-height: 1.6; padding: 12px 12px 22px; }
+.vgrid { display: grid; column-gap: 12px; }
+.reader-verses.cols-3 .vgrid { column-gap: 10px; }
+.vcell { padding: 6px 0; border-bottom: 1px solid #eef0f3; min-width: 0; }
+.vcell.en { word-break: normal; }
 .reader-verses sup {
   font-size: 11px;
   color: #185FA5;
@@ -902,6 +925,80 @@ html, body {
 .day-btn:active { background: var(--color-background-secondary); }
 .day-btn.active { border-color: #97C459; background: #EAF3DE; color: #3B6D11; }
 .expand-icon { font-size: 10px; color: var(--color-text-secondary); flex-shrink: 0; }
+
+/* 성경 연속 읽기 카드 */
+.cont-card {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--border-radius-lg);
+  background: #fff;
+  border: 1px solid var(--color-border-secondary);
+}
+.cont-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cont-sub { font-size: 12px; font-weight: 400; color: var(--color-text-secondary); }
+.cont-btns { display: flex; gap: 8px; margin-top: 10px; }
+.cont-btn {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: var(--border-radius-md);
+  border: 1px solid #85B7EB;
+  background: #EEF4FD;
+  color: #12457A;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  min-height: 42px;
+}
+.cont-btn:active { background: #DCEAFA; }
+
+/* N독 완료 카드 */
+.round-card {
+  padding: 14px;
+  margin-bottom: 10px;
+  border-radius: var(--border-radius-lg);
+  background: linear-gradient(135deg, #FFF8E6 0%, #FCEFC9 100%);
+  border: 1px solid #EFB94A;
+  text-align: center;
+}
+.round-card-title { font-size: 16px; font-weight: 700; color: #7A4B00; }
+.round-card-sub { font-size: 12px; color: #8A6420; margin-top: 4px; line-height: 1.5; }
+.round-card-btn {
+  margin-top: 10px;
+  padding: 10px 18px;
+  border-radius: var(--border-radius-md);
+  border: none;
+  background: #C77D00;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  min-height: 42px;
+}
+.round-history { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.round-chip { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #FFF4D6; border: 1px solid #EFB94A; color: #7A4B00; font-weight: 500; }
+.lb-round { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #FFF4D6; border: 1px solid #EFB94A; color: #7A4B00; margin-left: 2px; white-space: nowrap; flex-shrink: 0; }
+
+/* 리더: 날짜 표시 / 읽음 체크 */
+.reader-item-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.reader-item-date { font-size: 11px; color: var(--color-text-secondary); font-weight: 500; white-space: nowrap; }
+.reader-item-date.today { color: #fff; background: #185FA5; padding: 1px 7px; border-radius: 10px; }
+.reader-item-date.sunday { color: #854F0B; }
+.reader-check {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border-secondary);
+  background: #fff;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.reader-check.done { background: #EAF3DE; border-color: #97C459; color: #3B6D11; font-weight: 600; }
+.reader-verses.pending { min-height: 180px; }
 </style>
 </head>
 <body>
@@ -911,7 +1008,7 @@ html, body {
       <h1>2026 성경읽기</h1>
       <span id="total-pct-badge" style="font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:#EAF3DE;color:#3B6D11;border:1px solid #97C459;white-space:nowrap;">0%</span>
     </div>
-    <p>온누리 공동체 성경읽기표 1독</p>
+    <p id="round-subtitle">온누리 공동체 성경읽기표 1독</p>
     <div class="user-bar" id="user-bar">
       <span id="user-name-display"></span>
       <button class="user-switch-btn" id="switch-user-btn">이름 변경</button>
@@ -926,6 +1023,7 @@ html, body {
 
   <div class="view-content">
     <div id="stats-view">
+      <div id="stats-rounds"></div>
       <div class="testament-row">
         <div class="testament-card ot">
           <div class="testament-title">구약 Old Testament</div>
@@ -947,6 +1045,8 @@ html, body {
     </div>
 
     <div id="tracker-view">
+      <div id="round-wrap"></div>
+      <div id="continuous-wrap"></div>
       <div id="today-bible-wrap"></div>
       <div id="today-youtube-wrap"></div>
       <div class="stats-row">
@@ -1027,7 +1127,9 @@ html, body {
       <button class="reader-icon-btn" id="reader-close-btn" title="닫기">✕</button>
     </div>
   </div>
+  <div class="reader-versions" id="reader-versions"></div>
   <div class="reader-jump" id="reader-jump"></div>
+  <div class="reader-col-labels" id="reader-col-labels"></div>
   <div class="reader-list" id="reader-list"></div>
 </div>
 
@@ -1177,6 +1279,7 @@ function adminResetUser(key,name){
   if(!fbDb)return;
   if(!confirm(`${name}님의 읽기 진도를 모두 초기화할까요?`))return;
   fbDb.ref(`users/${key}/checked`).set({}).catch(()=>{alert('초기화 중 문제가 발생했어요.');});
+  fbDb.ref(`users/${key}/updatedAt`).set(Date.now()).catch(()=>{});
 }
 
 function save(){
@@ -1186,6 +1289,71 @@ function save(){
     fbDb.ref(`users/${currentUserKey}/updatedAt`).set(Date.now()).catch(()=>{});
   }
   updateTotalPct();
+}
+
+// ===== 성경 전체 N독 기록 =====
+// rounds: [{n:1, date:'2026.11.26'}, ...]  완료한 독(讀) 기록
+const ROUNDS_KEY='bible2026_rounds';
+function normalizeRounds(r){
+  if(!r)return[];
+  const arr=Array.isArray(r)?r:Object.values(r);
+  return arr.filter(x=>x&&x.n).sort((a,b)=>a.n-b.n);
+}
+let rounds=[];
+try{rounds=normalizeRounds(JSON.parse(localStorage.getItem(ROUNDS_KEY)||'[]'));}catch(e){}
+let userRoundsRef=null;
+
+function saveRounds(){
+  try{localStorage.setItem(ROUNDS_KEY,JSON.stringify(rounds));}catch(e){}
+  if(fbDb&&currentUserKey){
+    fbDb.ref(`users/${currentUserKey}/rounds`).set(rounds.length?rounds:null).catch(()=>{});
+  }
+}
+function currentRound(){return rounds.length+1;}
+function isRoundComplete(){
+  const p=computeOverallProgress();
+  return p.total>0&&p.done===p.total;
+}
+function formatToday(){
+  const d=new Date();
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+}
+function completeRound(){
+  if(!isRoundComplete())return;
+  const n=currentRound();
+  if(!confirm(`🎉 ${n}독 완료를 기록하고 ${n+1}독을 시작할까요?\n\n지금까지의 체크 표시는 모두 비워지고, 처음부터 다시 체크하게 됩니다.\n(${n}독 완료 기록은 계속 남아요)`))return;
+  rounds=rounds.concat([{n,date:formatToday()}]);
+  saveRounds();
+  checked={};
+  save();
+  renderMonth();
+  if(curTab==='stats')renderStats();
+  window.scrollTo(0,0);
+}
+function renderRoundCard(){
+  const wrap=document.getElementById('round-wrap');
+  if(!wrap)return;
+  if(!isRoundComplete()){wrap.innerHTML='';return;}
+  const n=currentRound();
+  wrap.innerHTML=`<div class="round-card">
+    <div class="round-card-title">🎉 성경 ${n}독 완료!</div>
+    <div class="round-card-sub">성경 전체를 끝까지 읽으셨어요. 축하합니다!<br>아래 버튼을 누르면 ${n}독 완료가 기록되고 ${n+1}독을 새로 시작합니다.</div>
+    <button class="round-card-btn" id="round-complete-btn">🏅 ${n}독 완료 기록하고 ${n+1}독 시작하기</button>
+  </div>`;
+  document.getElementById('round-complete-btn').addEventListener('click',completeRound);
+}
+function roundHistoryHtml(list){
+  return list.map(r=>`<span class="round-chip">🏅 ${r.n}독 완료 · ${escHtml(r.date||'')}</span>`).join('');
+}
+function updateRoundUI(){
+  const sub=document.getElementById('round-subtitle');
+  if(sub){
+    sub.textContent=rounds.length
+      ?`온누리 공동체 성경읽기표 ${currentRound()}독 · 🏅 ${rounds.length}독 완료`
+      :'온누리 공동체 성경읽기표 1독';
+  }
+  const sr=document.getElementById('stats-rounds');
+  if(sr)sr.innerHTML=rounds.length?`<div class="round-history">${roundHistoryHtml(rounds)}</div>`:'';
 }
 
 const DATA={};
@@ -1305,7 +1473,8 @@ function computeOverallProgress(checkedObj){
 function updateTotalPct(){
   const{pct}=computeOverallProgress();
   const badge=document.getElementById('total-pct-badge');
-  if(badge){badge.textContent=pct+'%';}
+  if(badge){badge.textContent=rounds.length?`${currentRound()}독 ${pct}%`:pct+'%';}
+  updateRoundUI();
 }
 
 function switchTab(tab){
@@ -1383,11 +1552,12 @@ function renderStats(){
 // ===== 참여자 이름 클릭 시 그 사람의 권별 달성률 보기 =====
 let viewerChecked={};
 let viewerOpenBooks={};
-function openUserStats(name,checkedObj){
+function openUserStats(name,checkedObj,userRounds){
   viewerChecked=checkedObj||{};
   viewerOpenBooks={};
+  const n=(userRounds||[]).length;
   const titleEl=document.getElementById('stats-overlay-title');
-  if(titleEl)titleEl.textContent=`${name}님의 권별 달성률`;
+  if(titleEl)titleEl.textContent=n?`${name}님의 권별 달성률 · 🏅${n}독 완료, ${n+1}독째`:`${name}님의 권별 달성률`;
   document.getElementById('stats-overlay').classList.add('open');
   document.body.style.overflow='hidden';
   renderUserStatsOverlay();
@@ -1426,6 +1596,8 @@ function setWeekAllEntries(m,entries,val){
 }
 
 function renderMonth(){
+  renderRoundCard();
+  renderContinuousCard();
   renderTodayBible();
   renderTodayYoutube();
   const list=buildMonthList(curMonth);
@@ -1537,7 +1709,9 @@ function renderMonth(){
       e.stopPropagation();
       const items=el.dataset.readerItems.split('|');
       const idx=parseInt(el.dataset.readerIdx,10)||0;
-      openReader(items,idx);
+      const row=el.closest('.day-row');
+      const keys=row?[...row.querySelectorAll('.ichip')].map(c=>c.dataset.key):null;
+      openReader(items,idx,keys&&keys.length===items.length?keys:null);
     });
   });
 
@@ -1618,9 +1792,13 @@ function getYouTubeUrl() {
 // 2) 실패하면 휴대폰 브라우저가 GOODTV에 직접 요청
 const GOODTV_BOOKS="창 출 레 민 신 수 삿 룻 삼상 삼하 열상 열하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계".split(' ');
 const BIBLE_VERSIONS=[{id:7,name:'우리말성경'},{id:0,name:'개역개정'},{id:5,name:'NIV'}];
-const VERSION_KEY='bible2026_version';
-let readerVersionIdx=0;
-try{const v=parseInt(localStorage.getItem(VERSION_KEY),10);if(v>=0&&v<BIBLE_VERSIONS.length)readerVersionIdx=v;}catch(e){}
+// 보여줄 번역본 (여러 개 선택 가능, 기본은 우리말성경만) — 선택은 다음에 열 때도 기억
+const VERSIONS_KEY='bible2026_versions';
+let readerVersionSel=[0];
+try{
+  const v=JSON.parse(localStorage.getItem(VERSIONS_KEY)||'null');
+  if(Array.isArray(v)){const ok=v.filter(x=>Number.isInteger(x)&&x>=0&&x<BIBLE_VERSIONS.length);if(ok.length)readerVersionSel=[...new Set(ok)].sort();}
+}catch(e){}
 const bibleCache={};
 
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1673,54 +1851,187 @@ function fetchChapter(passage){
   return p;
 }
 
-// 성경읽기 리더 (앱을 나가지 않고 오늘 본문을 세로로 이어서 읽기)
+// ===== 성경읽기 리더 =====
+// readerItems: [{passage, date?, key?, isToday?, sunday?}]  (key가 있으면 '읽음' 체크 버튼 표시)
+// readerGroups: 상단 바로가기 칩 [{label, firstIdx}]
 let readerItems=[];
-let readerData=[];   // 항목별 {data, err}
+let readerGroups=[];
+let readerItemGroup=[];
+let readerData=[];   // 항목별 {loading, data, err}
 let readerToken=0;   // 리더를 닫거나 다시 열면 이전 요청 결과는 무시
+let readerObserver=null;
+let readerActiveGroup=-1;
+let readerScrollRaf=0;
 
-function openReader(items,startIdx){
-  readerItems=items.slice();
+// 동시에 너무 많이 요청하지 않도록 최대 4개씩
+let fetchActive=0;const fetchQueue=[];
+function queuedFetch(fn){
+  return new Promise((res,rej)=>{fetchQueue.push({fn,res,rej});pumpFetchQueue();});
+}
+function pumpFetchQueue(){
+  while(fetchActive<4&&fetchQueue.length){
+    const job=fetchQueue.shift();fetchActive++;
+    Promise.resolve().then(job.fn).then(job.res,job.rej).finally(()=>{fetchActive--;pumpFetchQueue();});
+  }
+}
+
+// 하루치 본문 보기 (기존 사용처: 날짜 칩, 오늘의 말씀, 권별 달성률)
+function openReader(items,startIdx,keys){
+  const list=items.map((p,i)=>({passage:p,key:keys?keys[i]:undefined}));
+  openReaderList(list,startIdx||0,{
+    title:`오늘의 성경 · ${list.length}장`,
+    groups:list.map((it,i)=>({label:it.passage,firstIdx:i}))
+  });
+}
+
+function openReaderList(list,startIdx,opts){
+  readerItems=list;
+  readerGroups=(opts&&opts.groups)||[];
+  readerItemGroup=[];
+  let g=-1;
+  readerItems.forEach((_,i)=>{while(g+1<readerGroups.length&&readerGroups[g+1].firstIdx<=i)g++;readerItemGroup[i]=Math.max(0,g);});
+  document.getElementById('reader-title').textContent=(opts&&opts.title)||'성경읽기';
   document.getElementById('reader-overlay').classList.add('open');
   document.body.style.overflow='hidden';
   renderReader(startIdx||0);
 }
 
+// ----- 날짜별 연속 읽기 (한 달 / 1년 전체) -----
+function buildReaderMonth(m,list,groups,groupMode){
+  const isThisMonth=today.getFullYear()===2026&&today.getMonth()+1===m;
+  if(groupMode==='month')groups.push({label:`${m}월`,firstIdx:list.length});
+  buildMonthList(m).forEach(entry=>{
+    const isToday=!entry.sunday&&isThisMonth&&entry.d===today.getDate();
+    const date=entry.sunday?`${m}월 ${entry.label}`:`${m}/${entry.d}(${entry.w})`;
+    if(groupMode==='day'){
+      groups.push({label:entry.sunday?`주일 ${entry.label.replace(/[^0-9]/g,'')}주`:(isToday?'오늘':`${entry.d}(${entry.w})`),firstIdx:list.length,isToday});
+    }
+    entry.items.forEach((p,i)=>list.push({passage:p,date,key:entryKey(m,entry,i),isToday,sunday:!!entry.sunday}));
+  });
+}
+function findTodayIdx(list){
+  const i=list.findIndex(it=>it.isToday);
+  return i>=0?i:0;
+}
+function openMonthReader(m){
+  const list=[],groups=[];
+  buildReaderMonth(m,list,groups,'day');
+  openReaderList(list,findTodayIdx(list),{title:`${m}월 성경 · ${list.length}장`,groups});
+}
+function openYearReader(){
+  const list=[],groups=[];
+  for(let m=1;m<=12;m++)buildReaderMonth(m,list,groups,'month');
+  openReaderList(list,findTodayIdx(list),{title:`2026 1년 전체 · ${list.length.toLocaleString()}장`,groups});
+}
+
 function closeReader(){
   readerToken++;
+  if(readerObserver){readerObserver.disconnect();readerObserver=null;}
   document.getElementById('reader-overlay').classList.remove('open');
   document.body.style.overflow='';
   document.getElementById('reader-list').innerHTML='';
   document.getElementById('reader-jump').innerHTML='';
 }
 
+function setActiveReaderChip(g){
+  if(g===readerActiveGroup)return;
+  readerActiveGroup=g;
+  const jump=document.getElementById('reader-jump');
+  const chips=jump.querySelectorAll('.reader-jump-chip');
+  chips.forEach((c,i)=>c.classList.toggle('active',i===g));
+  const chip=chips[g];
+  if(chip){
+    const left=chip.offsetLeft-jump.clientWidth/2+chip.offsetWidth/2;
+    jump.scrollLeft=Math.max(0,left);
+  }
+}
+
 function scrollReaderTo(idx){
   const el=document.getElementById(`reader-item-${idx}`);
   if(el)el.scrollIntoView({block:'start'});
-  document.querySelectorAll('.reader-jump-chip').forEach((c,i)=>{c.classList.toggle('active',i===idx);});
+  setActiveReaderChip(readerItemGroup[idx]||0);
 }
 
-function renderReaderItemBody(i){
-  const tabsEl=document.getElementById(`reader-tabs-${i}`);
-  const box=document.getElementById(`reader-verses-${i}`);
-  if(!tabsEl||!box)return;
-  tabsEl.querySelectorAll('.reader-tab').forEach((t,ti)=>t.classList.toggle('active',ti===readerVersionIdx));
-  const st=readerData[i]||{};
-  if(st.err){
-    box.innerHTML=`<div class="reader-msg">본문을 불러오지 못했어요.<br>${escHtml(st.err)}<br><button class="reader-retry" data-idx="${i}">다시 시도</button></div>`;
-    box.querySelector('.reader-retry').addEventListener('click',()=>loadReaderItem(i));
-    return;
+// 스크롤 위치에 맞춰 상단 칩(날짜/월) 강조
+function onReaderScroll(){
+  if(readerScrollRaf)return;
+  readerScrollRaf=requestAnimationFrame(()=>{
+    readerScrollRaf=0;
+    const list=document.getElementById('reader-list');
+    if(!list||typeof document.elementFromPoint!=='function')return;
+    const r=list.getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+8);
+    const item=hit&&hit.closest?hit.closest('.reader-item'):null;
+    if(!item)return;
+    const i=parseInt(item.dataset.i,10);
+    if(!isNaN(i))setActiveReaderChip(readerItemGroup[i]||0);
+  });
+}
+
+function versesHtml(data){
+  const sel=readerVersionSel.filter(vi=>data[vi]);
+  if(!sel.length)return'<div class="reader-msg">본문이 없어요.</div>';
+  if(sel.length===1){
+    const v=data[sel[0]];
+    return(!v.verses||!v.verses.length)
+      ?'<div class="reader-msg">이 번역본은 본문이 없어요.</div>'
+      :v.verses.map(x=>`<p data-v="${escHtml(x.n)}"><sup>${escHtml(x.n)}</sup>${escHtml(x.text)}</p>`).join('');
   }
-  if(!st.data){box.innerHTML='<div class="reader-msg">불러오는 중…</div>';return;}
-  const v=st.data[readerVersionIdx]||st.data[0];
-  if(!v||!v.verses||!v.verses.length){box.innerHTML='<div class="reader-msg">이 번역본은 본문이 없어요.</div>';return;}
-  box.innerHTML=v.verses.map(x=>`<p><sup>${escHtml(x.n)}</sup>${escHtml(x.text)}</p>`).join('');
+  // 절 번호를 기준으로 한 줄에 번역본들을 나란히
+  const maps=sel.map(vi=>{const m={};(data[vi].verses||[]).forEach(x=>{m[x.n]=x.text;});return m;});
+  const nums=[...new Set(sel.flatMap(vi=>(data[vi].verses||[]).map(x=>x.n)))].sort((a,b)=>a-b);
+  const cells=nums.map(n=>sel.map((vi,ci)=>{
+    const t=maps[ci][n];
+    return `<div class="vcell${BIBLE_VERSIONS[vi].id===5?' en':''}" data-v="${escHtml(n)}">${t!=null?`<sup>${escHtml(n)}</sup>${escHtml(t)}`:''}</div>`;
+  }).join('')).join('');
+  return `<div class="vgrid" style="grid-template-columns:repeat(${sel.length},minmax(0,1fr))">${cells}</div>`;
+}
+
+function renderReaderItemBody(i,keepAnchor){
+  const box=document.getElementById(`reader-verses-${i}`);
+  if(!box)return;
+  // 화면 위쪽(이미 지나간 곳)에서 본문이 늘어나면, 보고 있던 위치가 밀리지 않도록 보정
+  const list=document.getElementById('reader-list');
+  const itemEl=document.getElementById(`reader-item-${i}`);
+  let fix=false,h0=0;
+  if(keepAnchor!==false&&list&&itemEl){
+    fix=itemEl.getBoundingClientRect().top<list.getBoundingClientRect().top-1;
+    h0=itemEl.offsetHeight;
+  }
+  const st=readerData[i]||{};
+  const n=readerVersionSel.length;
+  box.classList.toggle('pending',!st.data&&!st.err);
+  box.classList.toggle('cols-2',n===2);
+  box.classList.toggle('cols-3',n===3);
+  if(st.err){
+    box.innerHTML=`<div class="reader-msg">본문을 불러오지 못했어요.<br>${escHtml(st.err)}<br><button class="reader-retry">다시 시도</button></div>`;
+    box.querySelector('.reader-retry').addEventListener('click',()=>loadReaderItem(i));
+  } else if(!st.data){
+    box.innerHTML='<div class="reader-msg">불러오는 중…</div>';
+  } else {
+    box.innerHTML=versesHtml(st.data);
+  }
+  if(fix)list.scrollTop+=itemEl.offsetHeight-h0;
+}
+
+// 상단 번역본 선택 버튼 + (2개 이상일 때) 열 제목
+function renderReaderVersionBar(){
+  const bar=document.getElementById('reader-versions');
+  bar.innerHTML=BIBLE_VERSIONS.map((v,vi)=>`<button class="reader-ver-btn${readerVersionSel.includes(vi)?' on':''}" data-ver="${vi}">${v.name}</button>`).join('');
+  bar.querySelectorAll('.reader-ver-btn').forEach(btn=>btn.addEventListener('click',()=>toggleReaderVersion(parseInt(btn.dataset.ver,10))));
+  const labels=document.getElementById('reader-col-labels');
+  const n=readerVersionSel.length;
+  labels.classList.toggle('show',n>1);
+  labels.classList.toggle('cols-3',n===3);
+  labels.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  labels.innerHTML=n>1?readerVersionSel.map(vi=>`<span>${BIBLE_VERSIONS[vi].name}</span>`).join(''):'';
 }
 
 function loadReaderItem(i){
   const token=readerToken;
-  readerData[i]={};
+  readerData[i]={loading:true};
   renderReaderItemBody(i);
-  fetchChapter(readerItems[i]).then(data=>{
+  queuedFetch(()=>token!==readerToken?Promise.reject(new Error('cancelled')):fetchChapter(readerItems[i].passage)).then(data=>{
     if(token!==readerToken)return;
     readerData[i]={data};
     renderReaderItemBody(i);
@@ -1731,47 +2042,115 @@ function loadReaderItem(i){
   });
 }
 
-// 번역본 탭: 하나를 바꾸면 화면의 모든 장이 같은 번역본으로 바뀌고, 다음에 열 때도 기억함
-function setReaderVersion(idx,anchorI){
-  if(idx===readerVersionIdx)return;
-  const anchor=document.getElementById(`reader-item-${anchorI}`);
-  const before=anchor?anchor.getBoundingClientRect().top:0;
-  readerVersionIdx=idx;
-  try{localStorage.setItem(VERSION_KEY,String(idx));}catch(e){}
-  readerItems.forEach((_,i)=>renderReaderItemBody(i));
-  if(anchor){
-    const after=anchor.getBoundingClientRect().top;
-    document.getElementById('reader-list').scrollTop+=after-before;
+// 번역본 선택/해제 (최소 1개는 남김). 보고 있던 절이 화면에서 밀리지 않도록 위치 유지
+function toggleReaderVersion(vi){
+  let sel=readerVersionSel.includes(vi)?readerVersionSel.filter(x=>x!==vi):readerVersionSel.concat([vi]);
+  if(!sel.length)return;
+  sel=sel.sort((a,b)=>a-b);
+  const list=document.getElementById('reader-list');
+  // 화면 맨 위에 보이는 장/절을 기억
+  let anchorEl=null,anchorI=-1,anchorV=null,before=0;
+  if(list&&typeof document.elementFromPoint==='function'){
+    const r=list.getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+60);
+    const item=hit&&hit.closest?hit.closest('.reader-item'):null;
+    if(item){
+      anchorI=parseInt(item.dataset.i,10);
+      const vEl=hit.closest('[data-v]');
+      anchorV=vEl?vEl.dataset.v:null;
+      anchorEl=vEl||item;
+      before=anchorEl.getBoundingClientRect().top;
+    }
   }
+  readerVersionSel=sel;
+  try{localStorage.setItem(VERSIONS_KEY,JSON.stringify(sel));}catch(e){}
+  renderReaderVersionBar();
+  readerItems.forEach((_,i)=>{if(readerData[i]&&(readerData[i].data||readerData[i].err))renderReaderItemBody(i,false);});
+  if(anchorI>=0){
+    const box=document.getElementById(`reader-verses-${anchorI}`);
+    const el=(anchorV&&box&&box.querySelector(`[data-v="${anchorV}"]`))||document.getElementById(`reader-item-${anchorI}`);
+    if(el)list.scrollTop+=el.getBoundingClientRect().top-before;
+  }
+}
+
+// 리더 안에서 바로 '읽음' 체크 (읽기 체크 탭과 같은 기록)
+function toggleReaderCheck(i,btn){
+  const k=readerItems[i]&&readerItems[i].key;
+  if(!k)return;
+  if(checked[k])delete checked[k];else checked[k]=true;
+  save();
+  renderMonth();
+  if(curTab==='stats')renderStats();
+  btn.classList.toggle('done',!!checked[k]);
+  btn.textContent=checked[k]?'✓ 읽음':'읽음 표시';
 }
 
 function renderReader(startIdx){
   readerToken++;
+  readerActiveGroup=-1;
+  if(readerObserver){readerObserver.disconnect();readerObserver=null;}
   readerData=readerItems.map(()=>({}));
-  document.getElementById('reader-title').textContent=`오늘의 성경 · ${readerItems.length}장`;
 
-  const jumpHtml=readerItems.map((p,i)=>`<button class="reader-jump-chip${i===startIdx?' active':''}" data-idx="${i}">${escHtml(p)}</button>`).join('');
-  document.getElementById('reader-jump').innerHTML=jumpHtml;
-  document.querySelectorAll('.reader-jump-chip').forEach(btn=>{
-    btn.addEventListener('click',()=>scrollReaderTo(parseInt(btn.dataset.idx,10)));
+  const jumpHtml=readerGroups.map((g,gi)=>`<button class="reader-jump-chip" data-g="${gi}">${escHtml(g.label)}</button>`).join('');
+  const jump=document.getElementById('reader-jump');
+  jump.innerHTML=jumpHtml;
+  jump.style.display=readerGroups.length>1?'':'none';
+  jump.querySelectorAll('.reader-jump-chip').forEach(btn=>{
+    btn.addEventListener('click',()=>scrollReaderTo(readerGroups[parseInt(btn.dataset.g,10)].firstIdx));
   });
 
-  const tabsHtml=i=>BIBLE_VERSIONS.map((v,vi)=>`<button class="reader-tab" data-item="${i}" data-ver="${vi}">${v.name}</button>`).join('');
-  const listHtml=readerItems.map((passage,i)=>`<div class="reader-item" id="reader-item-${i}">
+  renderReaderVersionBar();
+  const listHtml=readerItems.map((it,i)=>{
+    const dateHtml=it.date?`<span class="reader-item-date${it.isToday?' today':''}${it.sunday?' sunday':''}">${it.isToday?'오늘 · ':''}${escHtml(it.date)}</span>`:'';
+    const isDone=it.key&&checked[it.key];
+    const checkHtml=it.key?`<button class="reader-check${isDone?' done':''}" data-i="${i}">${isDone?'✓ 읽음':'읽음 표시'}</button>`:'';
+    return `<div class="reader-item" id="reader-item-${i}" data-i="${i}">
       <div class="reader-item-header">
-        <span class="reader-item-title">${escHtml(passage)}</span>
+        <span class="reader-item-left"><span class="reader-item-title">${escHtml(it.passage)}</span>${dateHtml}</span>
+        ${checkHtml}
       </div>
-      <div class="reader-tabs" id="reader-tabs-${i}">${tabsHtml(i)}</div>
-      <div class="reader-verses" id="reader-verses-${i}"></div>
-    </div>`).join('');
+      <div class="reader-verses pending" id="reader-verses-${i}"><div class="reader-msg">불러오는 중…</div></div>
+    </div>`;
+  }).join('');
   const listEl=document.getElementById('reader-list');
   listEl.innerHTML=listHtml;
-  listEl.querySelectorAll('.reader-tab').forEach(btn=>{
-    btn.addEventListener('click',()=>setReaderVersion(parseInt(btn.dataset.ver,10),parseInt(btn.dataset.item,10)));
-  });
+  listEl.onclick=(e)=>{
+    const chk=e.target.closest('.reader-check');
+    if(chk){toggleReaderCheck(parseInt(chk.dataset.i,10),chk);}
+  };
+  listEl.onscroll=onReaderScroll;
 
-  readerItems.forEach((_,i)=>loadReaderItem(i));
-  requestAnimationFrame(()=>scrollReaderTo(startIdx||0));
+  // 시작 위치(오늘 등)로 먼저 이동한 뒤, 화면 근처에 온 장만 본문을 불러옴 (1년 전체도 가볍게)
+  scrollReaderTo(startIdx||0);
+  if(typeof IntersectionObserver==='function'){
+    readerObserver=new IntersectionObserver(entries=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting)return;
+        const i=parseInt(en.target.dataset.i,10);
+        readerObserver.unobserve(en.target);
+        if(readerData[i]&&!readerData[i].loading&&!readerData[i].data)loadReaderItem(i);
+      });
+    },{root:listEl,rootMargin:'200px 0px 1200px 0px'});
+    listEl.querySelectorAll('.reader-item').forEach(el=>readerObserver.observe(el));
+  } else {
+    const from=Math.max(0,startIdx-2),to=Math.min(readerItems.length,startIdx+20);
+    for(let i=from;i<to;i++)loadReaderItem(i);
+  }
+}
+
+// ===== 성경 연속 읽기 카드 (한 달 / 1년 전체) =====
+function renderContinuousCard(){
+  const wrap=document.getElementById('continuous-wrap');
+  if(!wrap)return;
+  wrap.innerHTML=`<div class="cont-card">
+    <div class="cont-title">📚 성경 연속 읽기 <span class="cont-sub">읽기표 순서대로, 날짜와 함께 이어서 읽어요</span></div>
+    <div class="cont-btns">
+      <button class="cont-btn" id="cont-month-btn">📅 ${curMonth}월 한 달</button>
+      <button class="cont-btn" id="cont-year-btn">📖 1년 전체</button>
+    </div>
+  </div>`;
+  document.getElementById('cont-month-btn').addEventListener('click',()=>openMonthReader(curMonth));
+  document.getElementById('cont-year-btn').addEventListener('click',openYearReader);
 }
 
 // 오늘 날짜의 읽기표 항목을 찾아 유튜브 카드를 그림
@@ -1834,7 +2213,7 @@ function renderTodayBible() {
     </a>
   `;
   document.getElementById('today-bible-open').addEventListener('click', () => {
-    openReader(entry.items, 0);
+    openReader(entry.items, 0, entry.items.map((_, i) => entryKey(tMonth, entry, i)));
   });
 }
 
@@ -1887,25 +2266,39 @@ function submitLogin(name){
 // ===== Firebase 실시간 동기화 =====
 function attachUserSync(){
   if(!fbDb||!currentUserKey)return;
-  fbDb.ref(`users/${currentUserKey}/name`).set(currentUserName).catch(()=>{});
+  const key=currentUserKey;
+  fbDb.ref(`users/${key}/name`).set(currentUserName).catch(()=>{});
   if(userCheckedRef)userCheckedRef.off();
-  userCheckedRef=fbDb.ref(`users/${currentUserKey}/checked`);
-  userCheckedRef.once('value').then(snap=>{
-    const remote=snap.val();
-    if(remote&&Object.keys(remote).length){
-      // 다른 기기에 저장된 기존 진도를 불러옴
-      checked=remote;
+  if(userRoundsRef)userRoundsRef.off();
+  userCheckedRef=fbDb.ref(`users/${key}/checked`);
+  userRoundsRef=fbDb.ref(`users/${key}/rounds`);
+  fbDb.ref(`users/${key}`).once('value').then(snap=>{
+    if(key!==currentUserKey)return;
+    const val=snap.val()||{};
+    const remoteChecked=val.checked||{};
+    const isExisting=!!val.updatedAt||Object.keys(remoteChecked).length>0||!!val.rounds;
+    if(isExisting){
+      // 이미 기록이 있는 이름: 서버 기록을 그대로 사용
+      // (다른 기기에서 N독 완료로 체크를 비웠거나 관리자가 초기화한 경우, 이 기기의 옛 체크로 되살리지 않음)
+      checked=remoteChecked;
+      rounds=normalizeRounds(val.rounds);
+      try{localStorage.setItem(KEY,JSON.stringify(checked));localStorage.setItem(ROUNDS_KEY,JSON.stringify(rounds));}catch(e){}
+    } else if(Object.keys(checked).length||rounds.length){
+      // 처음 등록하는 이름: 이 기기에 있던 진도를 업로드
+      userCheckedRef.set(checked).catch(()=>{});
+      if(rounds.length)userRoundsRef.set(rounds).catch(()=>{});
+      fbDb.ref(`users/${key}/updatedAt`).set(Date.now()).catch(()=>{});
+    }
+    renderMonth();if(curTab==='stats')renderStats();updateTotalPct();
+    // 이후 다른 기기에서 바뀌는 내용을 실시간 반영
+    userCheckedRef.on('value',snap2=>{
+      checked=snap2.val()||{};
       try{localStorage.setItem(KEY,JSON.stringify(checked));}catch(e){}
       renderMonth();if(curTab==='stats')renderStats();updateTotalPct();
-    } else if(Object.keys(checked).length){
-      // 이 기기에 있던 기존 진도를 새로 등록한 이름으로 업로드
-      userCheckedRef.set(checked).catch(()=>{});
-    }
-    // 최초 동기화 이후, 다른 기기에서 갱신되는 내용을 실시간 반영
-    userCheckedRef.on('value',snap2=>{
-      const remote2=snap2.val()||{};
-      checked=remote2;
-      try{localStorage.setItem(KEY,JSON.stringify(checked));}catch(e){}
+    });
+    userRoundsRef.on('value',snap3=>{
+      rounds=normalizeRounds(snap3.val());
+      try{localStorage.setItem(ROUNDS_KEY,JSON.stringify(rounds));}catch(e){}
       renderMonth();if(curTab==='stats')renderStats();updateTotalPct();
     });
   }).catch(()=>{});
@@ -1931,8 +2324,8 @@ function renderLeaderboard(){
   const rows=Object.keys(lastUsersSnapshot).map(key=>{
     const u=lastUsersSnapshot[key]||{};
     const prog=computeOverallProgress(u.checked||{});
-    return{key,name:u.name||key,...prog};
-  }).sort((a,b)=>b.pct-a.pct||b.done-a.done);
+    return{key,name:u.name||key,rounds:normalizeRounds(u.rounds).length,...prog};
+  }).sort((a,b)=>b.rounds-a.rounds||b.pct-a.pct||b.done-a.done);
   if(!rows.length){
     box.innerHTML='<div class="leaderboard-empty">아직 등록된 참여자가 없어요.</div>';
     return;
@@ -1945,7 +2338,7 @@ function renderLeaderboard(){
     </div>`:'';
     return`<div class="lb-row${isMe?' me':''}" data-key="${r.key}">
       <span class="lb-rank">${i+1}</span>
-      <span class="lb-name">${r.name}</span>${isMe?'<span class="lb-me-tag">나</span>':''}
+      <span class="lb-name">${r.name}</span>${isMe?'<span class="lb-me-tag">나</span>':''}${r.rounds?`<span class="lb-round">🏅${r.rounds}독</span>`:''}
       <div class="lb-bar-wrap"><div class="lb-bar" style="width:${r.pct}%"></div></div>
       <span class="lb-pct">${r.pct}%</span>
       ${adminHtml}
@@ -1957,7 +2350,7 @@ function renderLeaderboard(){
       if(e.target.closest('[data-admin]'))return;
       const key=row.dataset.key;
       const u=lastUsersSnapshot[key]||{};
-      openUserStats(u.name||key,u.checked||{});
+      openUserStats(u.name||key,u.checked||{},normalizeRounds(u.rounds));
     });
   });
   box.querySelectorAll('[data-admin="delete"]').forEach(btn=>{
