@@ -1200,6 +1200,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .mstat-name { font-family: var(--font-serif); font-size: 16px; font-weight: 700; width: 38px; }
 .mstat-body { border-top: none; padding: 0 2px 12px; }
 .chap-toast { border-radius: 10px; }
+
+/* 읽어주기 */
+.tts-bar { display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 56px; padding: 6px 10px calc(6px + var(--safe-bottom)); background: #fff; border-top: 1px solid var(--color-border-secondary); }
+.tts-bar button { border: none; background: none; color: var(--cover); cursor: pointer; font-family: var(--font-sans); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tts-bar button:active { opacity: 0.6; }
+.tts-bar .tts-play { width: 42px; height: 42px; border-radius: 50%; background: var(--cover); color: #fff; }
+.tts-bar .tts-skip { width: 34px; height: 42px; }
+.tts-info { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--color-text-secondary); padding: 0 4px; word-break: keep-all; }
+.tts-rate { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid var(--color-border-secondary); border-radius: 8px; }
+.tts-rate button { width: 34px; height: 38px; font-size: 17px; }
+.tts-rate button:disabled { opacity: 0.3; }
+.tts-rate b { min-width: 38px; text-align: center; font-size: 12px; font-weight: 600; color: var(--color-text-primary); }
+[data-v].tts-now { background: #F8F0DD; box-shadow: 0 0 0 4px #F8F0DD; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -1369,6 +1382,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
       </div>
       <button id="bk-next" aria-label="다음 페이지">›</button>
     </div>
+  </div>
+  <div class="tts-bar" id="tts-bar">
+    <button class="tts-play" id="tts-play" aria-label="읽어주기 시작"></button>
+    <button class="tts-skip" id="tts-prev" aria-label="앞 장 읽기"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h2.500v14H6zM19 5v14L9.500 12z"/></svg></button>
+    <button class="tts-skip" id="tts-next" aria-label="다음 장 읽기"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM5 5v14l9.500-7z"/></svg></button>
+    <span class="tts-info" id="tts-info" aria-live="off"></span>
+    <span class="tts-rate">
+      <button id="tts-slow" aria-label="느리게">−</button>
+      <b id="tts-rate-val">1.0배</b>
+      <button id="tts-fast" aria-label="빠르게">+</button>
+    </span>
   </div>
 </div>
 
@@ -2358,6 +2382,7 @@ function openYearReader(){
 }
 
 function closeReader(){
+  ttsStop();
   readerToken++;
   if(readerObserver){readerObserver.disconnect();readerObserver=null;}
   document.getElementById('reader-overlay').classList.remove('open');
@@ -2433,15 +2458,17 @@ function halfOf(passage){
   const m=String(passage||'').match(/\((상|하)\)\s*$/);
   return m?m[1]:null;
 }
+function halfData(data,half){
+  if(!half)return data;
+  const all=[...new Set(data.flatMap(v=>((v&&v.verses)||[]).map(x=>x.n)))].sort((a,b)=>a-b);
+  const cut=all[Math.ceil(all.length/2)-1];
+  const keep=n=>half==='상'?n<=cut:n>cut;
+  return data.map(v=>v&&{...v,verses:(v.verses||[]).filter(x=>keep(x.n))});
+}
 function versesHtml(data,half){
   const sel=readerVersionSel.filter(vi=>data[vi]);
   if(!sel.length)return'<div class="reader-msg">본문이 없어요.</div>';
-  if(half){
-    const all=[...new Set(data.flatMap(v=>((v&&v.verses)||[]).map(x=>x.n)))].sort((a,b)=>a-b);
-    const cut=all[Math.ceil(all.length/2)-1];
-    const keep=n=>half==='상'?n<=cut:n>cut;
-    data=data.map(v=>v&&{...v,verses:(v.verses||[]).filter(x=>keep(x.n))});
-  }
+  data=halfData(data,half);
   if(sel.length===1){
     const v=data[sel[0]];
     return(!v.verses||!v.verses.length)
@@ -2485,6 +2512,7 @@ function renderReaderItemBody(i,keepAnchor){
   setColsClass(box);
   box.innerHTML=bodyHtml(i);
   if(fix)list.scrollTop+=itemEl.offsetHeight-h0;
+  ttsMark();
 }
 
 // 상단 번역본 선택 버튼 + (2개 이상일 때) 열 제목
@@ -2530,6 +2558,7 @@ function toggleReaderVersion(vi){
   readerItems.forEach((_,i)=>{if(readerData[i]&&(readerData[i].data||readerData[i].err))renderReaderItemBody(i,false);});
   restoreScrollAnchor(anchor);
   if(readerViewMode==='book')refreshBookBodies();
+  ttsVersionChanged();
 }
 
 // 글자 크기 (스크롤 보기와 책 보기 공통, 다음에 열 때도 기억)
@@ -2685,6 +2714,7 @@ function updateBookItem(i){
   if(!box)return;
   setColsClass(box);
   box.innerHTML=bodyHtml(i);
+  ttsMark();
   scheduleBookMeasure();
 }
 function refreshBookBodies(){
@@ -2764,6 +2794,7 @@ function bookGoToItem(i){
 }
 
 function renderReader(startIdx){
+  ttsStop();
   readerToken++;
   readerActiveGroup=-1;
   if(readerObserver){readerObserver.disconnect();readerObserver=null;}
@@ -2778,6 +2809,7 @@ function renderReader(startIdx){
   jump.querySelectorAll('.reader-jump-chip').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const g=parseInt(btn.dataset.g,10);
+      if(tts.on){ttsGo(readerGroups[g].firstIdx);return;}
       if(readerViewMode==='book'){
         if(readerOpts.bookByGroup){if(g!==bookRangeGroup)enterBook(readerGroups[g].firstIdx);}
         else bookGoToItem(readerGroups[g].firstIdx);
@@ -2867,6 +2899,244 @@ document.getElementById('reader-overlay').addEventListener('click',e=>{
 })();
 
 // ===== 성경 연속 읽기 카드 (한 주 / 한 달 / 1년 전체) =====
+// ===== 읽어주기 (휴대폰·컴퓨터에 들어 있는 음성 사용) =====
+// 한 절씩 읽음. 안드로이드에서는 pause()가 불안정해서, 멈춤은 취소 후 그 절부터 다시 읽는 방식
+const TTS_RATE_KEY='bible2026_tts_rate';
+const TTS_BOOKS='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
+const ttsOk=typeof window.speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+// on: 읽는 중, i: 본문 번호, k: 절 순서, list: 읽을 절 목록, run: 실행 번호(취소된 음성의 뒤늦은 신호를 무시)
+const tts={on:false,i:-1,k:0,list:[],run:0,utt:null,touch:0,lock:null,timer:null};
+let ttsRate=1;
+try{const v=parseFloat(localStorage.getItem(TTS_RATE_KEY));if(v>=0.5&&v<=2)ttsRate=v;}catch(e){}
+if(ttsOk)try{speechSynthesis.getVoices();}catch(e){}
+
+function ttsInfo(msg){document.getElementById('tts-info').textContent=msg;}
+function ttsUI(){
+  const b=document.getElementById('tts-play');
+  b.innerHTML=tts.on
+    ?'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'
+    :'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  b.setAttribute('aria-label',tts.on?'읽어주기 멈춤':'읽어주기 시작');
+  document.getElementById('tts-rate-val').textContent=ttsRate.toFixed(1)+'배';
+  document.getElementById('tts-slow').disabled=ttsRate<=0.5;
+  document.getElementById('tts-fast').disabled=ttsRate>=2;
+}
+function ttsVoice(lang){
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith(lang));
+  return vs.find(v=>v.localService)||vs[0]||null;
+}
+// 너무 긴 절은 중간에 끊기는 브라우저가 있어 문장부호·띄어쓰기에서 나눔
+function ttsChunks(text){
+  const out=[];let t=String(text||'').replace(/\s+/g,' ').trim();
+  while(t.length>110){
+    const head=t.slice(0,110);
+    let c=Math.max(head.lastIndexOf('. '),head.lastIndexOf('? '),head.lastIndexOf('! '),head.lastIndexOf(', '));
+    if(c<40)c=head.lastIndexOf(' ');
+    if(c<1)c=109;
+    out.push(t.slice(0,c+1).trim());t=t.slice(c+1).trim();
+  }
+  if(t)out.push(t);
+  return out;
+}
+function ttsVerses(i,data){
+  const d=halfData(data,halfOf(readerItems[i].passage));
+  const vi=readerVersionSel.find(x=>d[x]&&d[x].verses&&d[x].verses.length);
+  if(vi==null)return[];
+  const lang=BIBLE_VERSIONS[vi].id===5?'en':'ko';
+  return d[vi].verses.map(x=>({n:x.n,text:x.text,lang}));
+}
+function ttsTitle(i){
+  const p=readerItems[i].passage,ref=parseChapterRef(p);
+  return ref?`${TTS_BOOKS[ref.code-1]} ${ref.chapter}${ref.code===19?'편':'장'}`:p;
+}
+function ttsVerseEl(i,n){
+  const box=document.getElementById(`${readerViewMode==='book'?'bk':'reader'}-verses-${i}`);
+  return box?box.querySelector(`[data-v="${n}"]`):null;
+}
+function ttsMark(){
+  document.querySelectorAll('#reader-overlay .tts-now').forEach(e=>e.classList.remove('tts-now'));
+  const v=tts.list[tts.k];
+  if(tts.i<0||!v)return;
+  const el=ttsVerseEl(tts.i,v.n);
+  if(el)el.classList.add('tts-now');
+}
+function ttsVisible(el){
+  if(!el)return false;
+  const box=document.getElementById(readerViewMode==='book'?'bk-view':'reader-list').getBoundingClientRect(),q=el.getBoundingClientRect();
+  if(readerViewMode==='book')return q.left<box.right-4&&q.right>box.left+4;
+  return q.top>=box.top+44&&q.bottom<=box.bottom;
+}
+// 읽는 절이 화면에 보이도록 따라감 (손으로 넘겨 보는 동안에는 잠시 기다림)
+function ttsFollow(force){
+  if(!force&&Date.now()-tts.touch<6000)return;
+  const v=tts.list[tts.k];
+  const el=v&&ttsVerseEl(tts.i,v.n);
+  if(!el||ttsVisible(el))return;
+  if(readerViewMode==='book'){
+    const W=document.getElementById('bk-view').clientWidth,flow=document.getElementById('bookflow');
+    if(W)setBookPage(Math.floor((el.getBoundingClientRect().left-flow.getBoundingClientRect().left+4)/W),true,false);
+  }else{
+    const list=document.getElementById('reader-list');
+    list.scrollTop+=el.getBoundingClientRect().top-list.getBoundingClientRect().top-Math.min(110,list.clientHeight/4);
+  }
+}
+function ttsCancel(){
+  tts.run++;
+  clearTimeout(tts.timer);
+  if(ttsOk&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();
+}
+function ttsLock(on){
+  if(on){
+    if(!tts.lock&&navigator.wakeLock&&document.visibilityState==='visible'){
+      navigator.wakeLock.request('screen').then(l=>{
+        if(!tts.on){l.release().catch(()=>{});return;}
+        tts.lock=l;l.addEventListener('release',()=>{if(tts.lock===l)tts.lock=null;});
+      }).catch(()=>{});
+    }
+  }else if(tts.lock){tts.lock.release().catch(()=>{});tts.lock=null;}
+}
+function ttsPause(msg){
+  ttsCancel();
+  tts.on=false;
+  ttsLock(false);
+  ttsUI();
+  if(msg)ttsInfo(msg);
+}
+function ttsStop(){
+  ttsPause();
+  tts.i=-1;tts.k=0;tts.list=[];
+  ttsMark();
+  ttsInfo(ttsOk?'읽어주기':'이 브라우저는 읽어주기를 지원하지 않아요.');
+}
+// 문장들을 차례로 읽고 끝나면 done 실행
+function ttsSay(parts,done){
+  const run=tts.run;
+  let j=0;
+  const next=()=>{
+    if(run!==tts.run)return;
+    if(j>=parts.length){done();return;}
+    const part=parts[j++];
+    const u=new SpeechSynthesisUtterance(part.text);
+    const voice=ttsVoice(part.lang);
+    if(voice)u.voice=voice;
+    u.lang=voice?voice.lang.replace('_','-'):(part.lang==='en'?'en-US':'ko-KR');
+    u.rate=ttsRate;
+    u.onstart=()=>{if(run===tts.run)clearTimeout(tts.timer);};
+    u.onend=()=>{if(run===tts.run){clearTimeout(tts.timer);next();}};
+    u.onerror=e=>{
+      if(run!==tts.run)return;
+      ttsPause(e&&(e.error==='interrupted'||e.error==='canceled')?'멈췄어요. 재생을 누르면 이어서 읽어요.':'음성을 재생하지 못했어요. Chrome에서 열어 보세요.');
+    };
+    tts.utt=u; // 읽는 도중 정리되어 끝 신호가 사라지는 것을 막음
+    clearTimeout(tts.timer);
+    tts.timer=setTimeout(()=>{if(run===tts.run)ttsPause('음성이 나오지 않아요. Chrome에서 열어 보세요.');},7000);
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function ttsSpeak(announce){
+  const v=tts.list[tts.k];
+  if(!v){ttsNextItem();return;}
+  const i=tts.i;
+  ttsMark();
+  ttsFollow(false);
+  ttsInfo(`${readerItems[i].passage} · ${v.n}절`);
+  const parts=ttsChunks(v.text).map(text=>({text,lang:v.lang}));
+  if(announce)parts.unshift({text:ttsTitle(i),lang:'ko'});
+  ttsSay(parts,()=>{tts.k++;ttsSpeak(false);});
+}
+function ttsNextItem(){
+  if(tts.i+1>=readerItems.length){ttsStop();ttsInfo('끝까지 읽었어요.');return;}
+  ttsOpen(tts.i+1,null,Date.now()-tts.touch>=6000);
+}
+// i번 본문을 불러와 읽기 시작. n이 있으면 그 절부터
+function ttsOpen(i,n,move){
+  const run=tts.run;
+  tts.i=i;tts.k=0;tts.list=[];
+  ttsMark();
+  if(move){
+    if(readerViewMode==='book')bookGoToItem(i);else scrollReaderTo(i);
+  }
+  const start=data=>{
+    if(run!==tts.run||!tts.on)return;
+    tts.list=ttsVerses(i,data);
+    tts.k=n!=null?Math.max(0,tts.list.findIndex(x=>x.n===n)):0;
+    ttsSpeak(tts.k===0);
+  };
+  const st=readerData[i]||{};
+  if(st.data){start(st.data);return;}
+  ttsInfo(`${readerItems[i].passage} 불러오는 중…`);
+  if(!st.loading)loadReaderItem(i);
+  fetchChapter(readerItems[i].passage).then(start).catch(()=>{if(run===tts.run)ttsPause('본문을 불러오지 못해 멈췄어요.');});
+}
+function ttsBegin(i,n,move){
+  if(!ttsOk){ttsInfo('이 브라우저는 읽어주기를 지원하지 않아요. Chrome에서 열어 보세요.');return;}
+  const busy=speechSynthesis.speaking||speechSynthesis.pending;
+  ttsCancel();
+  tts.on=true;tts.touch=0;
+  ttsUI();ttsLock(true);
+  const run=tts.run;
+  // 취소 직후 바로 읽으면 무시하는 브라우저가 있어 잠깐 띄움
+  if(busy)setTimeout(()=>{if(run===tts.run)ttsOpen(i,n,move);},120);
+  else{
+    // 아이폰은 누른 순간 소리를 시작해야 이후 재생이 허용됨
+    if(!(readerData[i]&&readerData[i].data)){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}
+    ttsOpen(i,n,move);
+  }
+}
+function ttsGo(i){if(i>=0&&i<readerItems.length)ttsBegin(i,null,true);}
+// 지금 화면에 보이는 첫 절
+function ttsFirstVisible(){
+  const root=document.getElementById(readerViewMode==='book'?'bookflow':'reader-list');
+  const i0=readerViewMode==='book'?(bookAnchor&&bookAnchor.i>=0?bookAnchor.i:bookRange[0]):currentScrollItem();
+  const el=[...root.querySelectorAll('[data-v]')].find(ttsVisible);
+  const box=el&&el.closest('[data-i]');
+  if(!box)return{i:i0,n:null};
+  const i=parseInt(box.dataset.i,10),first=box.querySelector('[data-v]');
+  // 본문을 아직 못 불러온 장이 위에 있으면 그 장부터
+  if(i>i0&&!(readerData[i0]&&readerData[i0].data))return{i:i0,n:null};
+  return{i,n:el===first?null:parseInt(el.dataset.v,10)};
+}
+function ttsToggle(){
+  if(tts.on){ttsPause('멈췄어요. 재생을 누르면 이어서 읽어요.');return;}
+  const v=tts.i>=0&&tts.list[tts.k];
+  if(v&&ttsVisible(ttsVerseEl(tts.i,v.n))){ttsBegin(tts.i,v.n,false);return;}
+  const f=ttsFirstVisible();
+  ttsBegin(f.i,f.n,false);
+}
+function ttsSetRate(d){
+  const nr=Math.round(Math.max(0.5,Math.min(2,ttsRate+d))*10)/10;
+  if(nr===ttsRate)return;
+  ttsRate=nr;
+  try{localStorage.setItem(TTS_RATE_KEY,String(nr));}catch(e){}
+  ttsUI();
+  // 읽는 중이면 지금 절부터 새 속도로
+  const v=tts.list[tts.k];
+  if(tts.on&&v)ttsBegin(tts.i,v.n,false);
+}
+function ttsVersionChanged(){
+  const v=tts.list[tts.k],st=readerData[tts.i];
+  if(!v||!st||!st.data)return;
+  if(tts.on){ttsBegin(tts.i,v.n,false);return;}
+  tts.list=ttsVerses(tts.i,st.data);
+  tts.k=Math.max(0,tts.list.findIndex(x=>x.n===v.n));
+  ttsMark();
+}
+document.getElementById('tts-play').addEventListener('click',ttsToggle);
+document.getElementById('tts-prev').addEventListener('click',()=>ttsGo(Math.max(0,(tts.i>=0?tts.i:ttsFirstVisible().i)-(tts.k>1?0:1))));
+document.getElementById('tts-next').addEventListener('click',()=>ttsGo((tts.i>=0?tts.i:ttsFirstVisible().i)+1));
+document.getElementById('tts-slow').addEventListener('click',()=>ttsSetRate(-0.1));
+document.getElementById('tts-fast').addEventListener('click',()=>ttsSetRate(0.1));
+['touchstart','wheel'].forEach(t=>['reader-list','reader-book'].forEach(id=>document.getElementById(id).addEventListener(t,()=>{tts.touch=Date.now();},{passive:true})));
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!tts.on)return;
+  ttsLock(true);
+  const v=tts.list[tts.k];
+  if(v&&!speechSynthesis.speaking&&!speechSynthesis.pending)ttsBegin(tts.i,v.n,false);
+});
+window.addEventListener('pagehide',()=>{if(tts.on)ttsPause();});
+ttsUI();
+
 function renderContinuousCard(){
   const wrap=document.getElementById('continuous-wrap');
   if(!wrap)return;
