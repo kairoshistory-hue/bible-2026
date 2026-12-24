@@ -367,11 +367,46 @@ html, body {
   cursor: pointer;
 }
 .chap:active { opacity: 0.6; }
-/* 권별 달성률: 장을 눌렀을 때 동작 선택 + 안내 토스트 */
-.chap-mode-bar { display: flex; gap: 4px; padding: 4px; margin-bottom: 6px; border-radius: 10px; background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); }
-.chap-mode-btn { flex: 1; min-height: 38px; border: none; border-radius: 7px; background: none; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font-sans); }
-.chap-mode-btn.active { background: #185FA5; color: #fff; }
-.chap-mode-hint { font-size: 11px; color: var(--color-text-secondary); margin: 0 2px 14px; line-height: 1.5; }
+/* 탭 안의 하위 메뉴 (읽기 체크: 날짜별/성경별, 달성률: 권별/월별) */
+.sub-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 10px; background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); }
+.sub-tab-btn { flex: 1; min-height: 38px; border: none; border-radius: 7px; background: none; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font-sans); }
+.sub-tab-btn.active { background: #185FA5; color: #fff; }
+.sub-hint { font-size: 12px; color: var(--color-text-secondary); margin: 0 2px 12px; line-height: 1.5; word-break: keep-all; }
+
+/* 월별 달성률 */
+.month-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: var(--color-text-secondary); margin: 0 2px 10px; }
+.month-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.mcell { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #d1d5db; background: #fff; flex-shrink: 0; box-sizing: border-box; }
+.mcell.done { background: #7DB33A; border-color: #639922; }
+.mcell.part { background: linear-gradient(135deg, #7DB33A 50%, #F9C9C4 50%); border-color: #D9776C; }
+.mcell.miss { background: #F9C9C4; border-color: #D9776C; }
+.mcell.wait-part { background: linear-gradient(135deg, #7DB33A 50%, #fff 50%); border-color: #97C459; }
+.mcell.sun { border-radius: 50%; }
+.mstat { border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 6px; background: var(--color-background-primary); overflow: hidden; }
+.mstat-head { display: block; width: 100%; padding: 11px 12px; border: none; background: none; text-align: left; cursor: pointer; font-family: var(--font-sans); color: var(--color-text-primary); }
+.mstat-head:active { background: var(--color-background-secondary); }
+.mstat-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mstat-name { font-size: 14px; font-weight: 600; width: 34px; flex-shrink: 0; }
+.mstat-badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 9px; background: #FDECEA; color: #A32D20; white-space: nowrap; }
+.mstat-badge.ok { background: #EAF3DE; color: #3B6D11; }
+.mstat-badge.wait { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.mstat-nums { margin-left: auto; font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
+.mstat-nums b { font-size: 13px; color: var(--color-text-primary); margin-right: 5px; }
+.mstat-arrow { font-size: 10px; color: var(--color-text-secondary); transition: transform 0.2s; }
+.mstat.open .mstat-arrow { transform: rotate(180deg); }
+.mstat-cells { display: flex; flex-wrap: wrap; gap: 3px; }
+.mstat-body { display: none; border-top: 1px solid var(--color-border-tertiary); padding: 8px 12px 10px; }
+.mstat.open .mstat-body { display: block; }
+.mstat-sec { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); margin: 6px 0 2px; }
+.mrow { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 0; border: none; border-bottom: 1px solid var(--color-border-tertiary); background: none; text-align: left; cursor: pointer; font-family: var(--font-sans); font-size: 13px; color: var(--color-text-primary); }
+.mrow:last-child { border-bottom: none; }
+.mrow:active { background: var(--color-background-secondary); }
+.mrow-date { width: 88px; flex-shrink: 0; font-size: 12px; color: var(--color-text-secondary); }
+.mrow-items { flex: 1; word-break: keep-all; }
+.mrow-go { font-size: 16px; color: var(--color-text-tertiary); }
+.mstat-empty { font-size: 13px; color: #3B6D11; padding: 6px 0; }
+
+/* 장을 눌렀을 때 나오는 안내 토스트 */
 .chap-toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom)); max-width: 480px; margin: 0 auto; z-index: 95; display: none; padding: 12px 14px; border-radius: 12px; background: #12304F; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
 .chap-toast.open { display: block; }
 .chap-toast-msg { font-size: 13px; font-weight: 600; line-height: 1.5; }
@@ -1098,7 +1133,7 @@ html, body {
 
   <div class="tab-bar">
     <button class="tab-btn active" id="tab-tracker" onclick="switchTab('tracker')">📅 읽기 체크</button>
-    <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">📊 권별 달성률</button>
+    <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">📊 달성률</button>
     <button class="tab-btn" id="tab-social" onclick="switchTab('social')">👥 함께 읽기</button>
   </div>
 
@@ -1119,19 +1154,33 @@ html, body {
           <div class="testament-bar-wrap"><div class="testament-bar-fill" id="nt-bar" style="width:0%"></div></div>
         </div>
       </div>
-      <div class="chap-mode-bar">
-        <button class="chap-mode-btn" data-chap-mode="check">✓ 읽음 체크</button>
-        <button class="chap-mode-btn" data-chap-mode="read">📖 본문 보기</button>
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" data-stats-sub="book">📚 권별</button>
+        <button class="sub-tab-btn" data-stats-sub="month">🗓 월별</button>
       </div>
-      <div class="chap-mode-hint" id="chap-mode-hint"></div>
-      <div class="section-title">구약</div>
-      <div id="ot-books"></div>
-      <div class="section-title" style="margin-top:8px;">신약</div>
-      <div id="nt-books"></div>
+      <div id="stats-book-pane">
+        <div class="section-title">구약</div>
+        <div id="ot-books"></div>
+        <div class="section-title" style="margin-top:8px;">신약</div>
+        <div id="nt-books"></div>
+      </div>
+      <div id="stats-month-pane" style="display:none;"></div>
     </div>
 
     <div id="tracker-view">
       <div id="round-wrap"></div>
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" data-tracker-sub="date">📅 날짜별</button>
+        <button class="sub-tab-btn" data-tracker-sub="book">📖 성경별</button>
+      </div>
+      <div id="tracker-book-pane" style="display:none;">
+        <div class="sub-hint">읽은 장을 누르면 체크되고, 날짜별 화면에도 함께 표시됩니다. 다시 누르면 해제됩니다.</div>
+        <div class="section-title">구약</div>
+        <div id="check-ot-books"></div>
+        <div class="section-title" style="margin-top:8px;">신약</div>
+        <div id="check-nt-books"></div>
+      </div>
+      <div id="tracker-date-pane">
       <div id="continuous-wrap"></div>
       <div id="today-bible-wrap"></div>
       <div id="today-youtube-wrap"></div>
@@ -1151,6 +1200,7 @@ html, body {
         <button class="show-done-btn" id="show-done-btn">완료된 날 보기</button>
       </div>
       <div id="day-list"></div>
+      </div>
     </div>
 
     <div id="social-view" style="display:none;">
@@ -1638,25 +1688,84 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
   });
 }
 
-// ===== 권별 달성률에서 장을 눌러 읽기 체크하기 =====
-// 내 권별 달성률에서만 동작 (다른 참여자의 달성률 화면은 본문 보기만)
-const CHAP_MODE_KEY='bible2026_chap_mode';
-let chapTapMode='check';
-try{if(localStorage.getItem(CHAP_MODE_KEY)==='read')chapTapMode='read';}catch(e){}
+// ===== 하위 메뉴 =====
+// 읽기 체크 탭: 날짜별 / 성경별 (체크하는 곳), 달성률 탭: 권별 / 월별 (확인만 하는 곳)
+let trackerSub='date',statsSub='book';
+let openCheckBooks={},openMonths={};
 let chapToastTimer=null;
 
-function updateChapModeUI(){
-  document.querySelectorAll('[data-chap-mode]').forEach(b=>b.classList.toggle('active',b.dataset.chapMode===chapTapMode));
-  document.getElementById('chap-mode-hint').textContent=chapTapMode==='check'
-    ?'장을 누르면 읽음으로 체크되고, 읽기 체크 화면의 해당 날짜에도 함께 표시됩니다.'
-    :'장을 누르면 본문이 열립니다.';
-}
-function setChapMode(mode){
-  chapTapMode=mode;
-  try{localStorage.setItem(CHAP_MODE_KEY,mode);}catch(e){}
+function setTrackerSub(sub){
+  trackerSub=sub;
   hideChapToast();
-  updateChapModeUI();
+  document.querySelectorAll('[data-tracker-sub]').forEach(b=>b.classList.toggle('active',b.dataset.trackerSub===sub));
+  document.getElementById('tracker-date-pane').style.display=sub==='date'?'block':'none';
+  document.getElementById('tracker-book-pane').style.display=sub==='book'?'block':'none';
+  if(sub==='book')renderCheckBooks();
 }
+function setStatsSub(sub){
+  statsSub=sub;
+  hideChapToast();
+  document.querySelectorAll('[data-stats-sub]').forEach(b=>b.classList.toggle('active',b.dataset.statsSub===sub));
+  document.getElementById('stats-book-pane').style.display=sub==='book'?'block':'none';
+  document.getElementById('stats-month-pane').style.display=sub==='month'?'block':'none';
+}
+function renderCheckBooks(){
+  const books=computeBookStats();
+  renderBookListInto(document.getElementById('check-ot-books'),OT_ORDER,'ot',books,checked,openCheckBooks,renderCheckBooks,onCheckChapTap);
+  renderBookListInto(document.getElementById('check-nt-books'),NT_ORDER,'nt',books,checked,openCheckBooks,renderCheckBooks,onCheckChapTap);
+}
+
+// 한 달의 읽기표를 날짜별 상태로 정리. past: 이미 지난 날(오늘은 제외)
+// 주일공동체 본문은 그 주의 마지막 날을 기준일로 삼음
+function monthStatus(m){
+  const n=new Date(),today0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  let lastD=1;
+  return buildMonthList(m).map(entry=>{
+    if(!entry.sunday)lastD=entry.d;
+    const keys=entry.items.map((_,i)=>entryKey(m,entry,i));
+    const left=entry.items.filter((_,i)=>!checked[keys[i]]);
+    return{m,fkey:entryFkey(m,entry),keys:keys.filter(k=>!checked[k]),sunday:entry.sunday,total:keys.length,left,
+      past:new Date(2026,m-1,lastD)<today0,label:entry.sunday?entry.label:`${m}/${entry.d}(${entry.w})`};
+  });
+}
+function renderMonthStats(){
+  let missAll=0,html='';
+  const rows=[];
+  for(let m=1;m<=12;m++){
+    const es=monthStatus(m);
+    const total=es.reduce((t,e)=>t+e.total,0),left=es.reduce((t,e)=>t+e.left.length,0);
+    const missed=es.filter(e=>e.past&&e.left.length),waiting=es.filter(e=>!e.past&&e.left.length);
+    const miss=missed.reduce((t,e)=>t+e.left.length,0);
+    missAll+=miss;
+    const pct=total?Math.floor((total-left)/total*100):0;
+    const badge=miss?`<span class="mstat-badge">안 읽음 ${miss}</span>`:(left?'<span class="mstat-badge wait">예정</span>':'<span class="mstat-badge ok">✓ 완료</span>');
+    const cells=es.map(e=>{
+      const c=!e.left.length?'done':(e.left.length<e.total?(e.past?'part':'wait-part'):(e.past?'miss':''));
+      return`<span class="mcell ${c}${e.sunday?' sun':''}"></span>`;
+    }).join('');
+    const rowHtml=e=>{rows.push(e);return`<button class="mrow" data-mrow="${rows.length-1}"><span class="mrow-date">${e.label}</span><span class="mrow-items">${e.left.join(', ')}</span><span class="mrow-go">›</span></button>`;};
+    let body='';
+    if(openMonths[m]){
+      if(missed.length)body+=`<div class="mstat-sec">지난 날짜 중 안 읽은 본문</div>${missed.map(rowHtml).join('')}`;
+      if(waiting.length)body+=`<div class="mstat-sec">오늘 이후 읽을 본문</div>${waiting.map(rowHtml).join('')}`;
+      if(!body)body='<div class="mstat-empty">이 달 본문을 모두 읽었어요 🎉</div>';
+    }
+    html+=`<div class="mstat${openMonths[m]?' open':''}">
+      <button class="mstat-head" data-mopen="${m}" aria-expanded="${!!openMonths[m]}">
+        <span class="mstat-top"><span class="mstat-name">${m}월</span>${badge}<span class="mstat-nums"><b>${pct}%</b>${total-left}/${total}</span><span class="mstat-arrow">▼</span></span>
+        <span class="mstat-cells">${cells}</span>
+      </button>
+      <div class="mstat-body">${body}</div>
+    </div>`;
+  }
+  const pane=document.getElementById('stats-month-pane');
+  pane.innerHTML=`<div class="sub-hint">${missAll?`지난 날짜 중 안 읽은 본문이 <b>${missAll}개</b> 있어요. 달을 눌러 목록을 펼치고, 날짜를 누르면 체크 화면으로 이동합니다.`:'지난 날짜의 본문을 모두 읽었어요 🎉'}</div>
+    <div class="month-legend"><span><i class="mcell done"></i>완료</span><span><i class="mcell part"></i>일부만</span><span><i class="mcell miss"></i>안 읽음</span><span><i class="mcell"></i>예정</span><span><i class="mcell sun"></i>주일공동체</span></div>${html}`;
+  pane.querySelectorAll('[data-mopen]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mopen;openMonths[m]=!openMonths[m];renderMonthStats();}));
+  pane.querySelectorAll('[data-mrow]').forEach(b=>b.addEventListener('click',()=>goToEntry(rows[+b.dataset.mrow])));
+}
+
+// ===== 장을 눌렀을 때 =====
 // 체크 키들이 들어 있는 읽기표 날짜 목록 (같은 날은 한 번만)
 function entriesForKeys(keys){
   const found=[];
@@ -1680,37 +1789,45 @@ function showChapToast(msg,actions){
   clearTimeout(chapToastTimer);
   chapToastTimer=setTimeout(hideChapToast,7000);
 }
-function afterChapCheck(){save();renderMonth();renderStats();}
-function onMyChapTap(book,chap){
-  if(chapTapMode==='read'){openReader([`${book} ${chap}`],0);return;}
-  const name=`${book} ${chap}${book==='시'?'편':'장'}`;
+function chapName(book,chap){return `${book} ${chap}${book==='시'?'편':'장'}`;}
+function readAction(book,chap){return{label:'📖 본문 보기',run:()=>openReader([`${book} ${chap}`],0)};}
+function goActions(entries){return entries.map(en=>({label:`📅 ${en.label}로 이동`,run:()=>goToEntry(en)}));}
+// 달성률 > 권별: 체크는 바꾸지 않고 언제 읽는 본문인지 보여 줌
+function onStatsChapTap(book,chap){
   const keys=(getChapterKeyMap()[book]||{})[chap];
-  if(!keys){
-    showChapToast(`${name}은 읽기표에 없는 장이라 체크할 수 없어요.`,[{label:'📖 본문 보기',run:()=>openReader([`${book} ${chap}`],0)}]);
-    return;
-  }
+  if(!keys){showChapToast(`${chapName(book,chap)} · 읽기표에 없는 장`,[readAction(book,chap)]);return;}
+  const entries=entriesForKeys(keys);
+  const status=entries.map(en=>`${en.label} ${en.keys.every(k=>checked[k])?'✓ 읽음':'안 읽음'}`).join(', ');
+  showChapToast(`${chapName(book,chap)} · ${status}`,goActions(entries).concat([readAction(book,chap)]));
+}
+// 읽기 체크 > 성경별: 누르면 체크/해제
+function onCheckChapTap(book,chap){
+  const name=chapName(book,chap);
+  const keys=(getChapterKeyMap()[book]||{})[chap];
+  if(!keys){showChapToast(`${name}은 읽기표에 없는 장이라 체크할 수 없어요.`,[readAction(book,chap)]);return;}
   const before=keys.filter(k=>checked[k]);
   const willCheck=before.length<keys.length;
   keys.forEach(k=>{if(willCheck)checked[k]=true;else delete checked[k];});
-  afterChapCheck();
+  save();renderMonth();
   const entries=entriesForKeys(keys);
-  const actions=[{label:'↩ 되돌리기',run:()=>{
+  const undo={label:'↩ 되돌리기',run:()=>{
     keys.forEach(k=>{if(before.includes(k))checked[k]=true;else delete checked[k];});
-    afterChapCheck();
-  }}].concat(entries.map(en=>({label:`📅 ${en.label}로 이동`,run:()=>goToEntry(en)})));
-  showChapToast(`${name} ${willCheck?'✓ 읽음으로 체크했어요':'체크를 해제했어요'} · ${entries.map(en=>en.label).join(', ')}`,actions);
+    save();renderMonth();
+  }};
+  showChapToast(`${name} ${willCheck?'✓ 읽음으로 체크했어요':'체크를 해제했어요'} · ${entries.map(en=>en.label).join(', ')}`,[undo].concat(goActions(entries),[readAction(book,chap)]));
 }
 function goToEntry(en){
   curMonth=en.m;
   forceOpenDays={[en.fkey]:true};
   switchTab('tracker');
+  setTrackerSub('date');
   renderMonth();
   const chips=en.keys.map(k=>document.querySelector(`#day-list .ichip[data-key="${k}"]`)).filter(Boolean);
   if(chips[0])chips[0].scrollIntoView({block:'center'});
   chips.forEach(c=>c.classList.add('chap-flash'));
 }
-document.querySelectorAll('[data-chap-mode]').forEach(b=>b.addEventListener('click',()=>setChapMode(b.dataset.chapMode)));
-updateChapModeUI();
+document.querySelectorAll('[data-tracker-sub]').forEach(b=>b.addEventListener('click',()=>setTrackerSub(b.dataset.trackerSub)));
+document.querySelectorAll('[data-stats-sub]').forEach(b=>b.addEventListener('click',()=>setStatsSub(b.dataset.statsSub)));
 
 function renderStats(){
   const books=computeBookStats();
@@ -1723,8 +1840,9 @@ function renderStats(){
   document.getElementById('nt-pct').textContent=ntP+'%';
   document.getElementById('nt-counts').textContent=`${ntD} / ${ntT} 장 완료`;
   document.getElementById('nt-bar').style.width=ntP+'%';
-  renderBookListInto(document.getElementById('ot-books'),OT_ORDER,'ot',books,checked,openBooks,renderStats,onMyChapTap);
-  renderBookListInto(document.getElementById('nt-books'),NT_ORDER,'nt',books,checked,openBooks,renderStats,onMyChapTap);
+  renderBookListInto(document.getElementById('ot-books'),OT_ORDER,'ot',books,checked,openBooks,renderStats,onStatsChapTap);
+  renderBookListInto(document.getElementById('nt-books'),NT_ORDER,'nt',books,checked,openBooks,renderStats,onStatsChapTap);
+  renderMonthStats();
 }
 
 // ===== 참여자 이름 클릭 시 그 사람의 권별 달성률 보기 =====
@@ -1774,6 +1892,7 @@ function setWeekAllEntries(m,entries,val){
 }
 
 function renderMonth(){
+  if(trackerSub==='book')renderCheckBooks();
   renderRoundCard();
   renderContinuousCard();
   renderTodayBible();
