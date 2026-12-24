@@ -6,23 +6,28 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#22335E">
 <title>2026 성경읽기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
 <style>
 :root {
+  --font-serif: 'Gowun Batang', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+  --cover: #22335E;
+  --ribbon: #A8293D;
+  --header-h: 44px;
   --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --color-text-primary: #1a1a1a;
-  --color-text-secondary: #6b7280;
-  --color-text-tertiary: #9ca3af;
+  --color-text-primary: #1D2433;
+  --color-text-secondary: #626B7D;
+  --color-text-tertiary: #98A0B0;
   --color-background-primary: #ffffff;
-  --color-background-secondary: #f3f4f6;
-  --color-border-primary: #6b7280;
-  --color-border-secondary: #d1d5db;
-  --color-border-tertiary: #e5e7eb;
+  --color-background-secondary: #F3F5F9;
+  --color-border-primary: #626B7D;
+  --color-border-secondary: #D3D8E3;
+  --color-border-tertiary: #E6E9F0;
   --border-radius-sm: 6px;
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
@@ -48,43 +53,28 @@ html, body {
   min-height: 100vh;
 }
 
-/* HEADER - 왼쪽 제목, 오른쪽 이름을 한 줄에 */
+/* HEADER - 항상 한 줄 */
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 14px;
-  background: var(--color-background-primary);
-  border-bottom: 1px solid var(--color-border-tertiary);
+  gap: 8px;
+  height: var(--header-h);
+  padding: 0 14px;
+  background: var(--cover);
+  color: #fff;
   position: sticky;
   top: 0;
   z-index: 100;
-}
-.header-main { min-width: 0; }
-.header-title { display: flex; align-items: center; gap: 7px; }
-.header h1 {
-  font-size: 16px;
-  line-height: 1.3;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  letter-spacing: -0.3px;
   white-space: nowrap;
 }
-.header p {
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.total-pct-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 20px; background: #EAF3DE; color: #3B6D11; border: 1px solid #97C459; white-space: nowrap; }
+.header h1 { font-family: var(--font-serif); font-size: 17px; font-weight: 700; letter-spacing: -0.2px; flex-shrink: 0; }
+.total-pct-badge { font-size: 12px; font-weight: 500; color: #E8CF97; flex-shrink: 0; }
+.header-org { font-size: 11px; color: #B4C3E0; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 459px) { .header-org { display: none; } }
 
 /* 사용자 표시 */
-.user-bar { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
-.user-switch-btn { white-space: nowrap; }
-#user-name-display { max-width: min(92px, 16vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-bar { display: none; align-items: center; gap: 4px; margin-left: auto; min-width: 0; }
+#user-name-display { color: #fff; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .user-bar span { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
 .user-switch-btn {
   font-size: 11px;
@@ -146,7 +136,7 @@ html, body {
   padding: 11px;
   border-radius: var(--border-radius-md);
   border: none;
-  background: #185FA5;
+  background: #2F4B85;
   color: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -154,7 +144,7 @@ html, body {
   cursor: pointer;
   min-height: 44px;
 }
-.login-submit-btn:active { background: #12457A; }
+.login-submit-btn:active { background: #22335E; }
 .login-skip-btn {
   width: 100%;
   padding: 9px;
@@ -180,7 +170,7 @@ html, body {
   cursor: pointer;
   font-family: var(--font-sans);
 }
-.login-existing-btn:active { background: #e9eaec; }
+.login-existing-btn:active { background: #E8EBF2; }
 
 /* 참여자 진도 목록 (leaderboard) */
 .social-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -195,7 +185,7 @@ html, body {
   font-family: var(--font-sans);
   white-space: nowrap;
 }
-.admin-toggle-btn.active { border-color: #EF9F27; background: #FEF3D6; color: #854F0B; }
+.admin-toggle-btn.active { border-color: #C08A35; background: #F8F0DD; color: #7A5517; }
 .admin-login-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
 .admin-login-row .login-input { margin-bottom: 0; flex: 1; }
 .admin-login-row .login-submit-btn { width: auto; white-space: nowrap; padding: 11px 16px; }
@@ -230,13 +220,13 @@ html, body {
   min-height: 44px;
 }
 .lb-row:active { background: var(--color-background-secondary); }
-.lb-row.me { border-color: #85B7EB; background: #EEF4FD; }
-.lb-row.me:active { background: #DCEAFA; }
+.lb-row.me { border-color: #B4C3E0; background: #F1F4FA; }
+.lb-row.me:active { background: #DCE4F3; }
 .lb-rank { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); width: 18px; flex-shrink: 0; text-align: center; }
 .lb-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); flex-shrink: 0; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lb-me-tag { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 4px; background: #185FA5; color: #fff; margin-left: 2px; }
+.lb-me-tag { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 4px; background: #2F4B85; color: #fff; margin-left: 2px; }
 .lb-bar-wrap { flex: 1; height: 6px; border-radius: 4px; overflow: hidden; background: var(--color-border-tertiary); }
-.lb-bar { height: 100%; border-radius: 4px; background: #378ADD; transition: width 0.3s; }
+.lb-bar { height: 100%; border-radius: 4px; background: #4A6FB3; transition: width 0.3s; }
 .lb-pct { font-size: 12px; font-weight: 600; color: var(--color-text-primary); width: 36px; text-align: right; flex-shrink: 0; }
 .lb-chevron { font-size: 16px; color: var(--color-text-tertiary); flex-shrink: 0; }
 
@@ -256,7 +246,7 @@ html, body {
   justify-content: space-between;
   gap: 8px;
   padding: 10px 8px 10px 14px;
-  background: #12457A;
+  background: #22335E;
   color: #fff;
   flex-shrink: 0;
   min-height: 48px;
@@ -308,17 +298,17 @@ html, body {
   border: 1px solid var(--color-border-tertiary);
   padding: 14px;
 }
-.testament-card.ot { background: #f7fcf0; border-color: #97C459; }
-.testament-card.nt { background: #EEF4FD; border-color: #85B7EB; }
+.testament-card.ot { background: #F6FAF7; border-color: #9CC3AE; }
+.testament-card.nt { background: #F1F4FA; border-color: #B4C3E0; }
 .testament-title { font-size: 12px; font-weight: 500; margin-bottom: 4px; }
-.testament-card.ot .testament-title { color: #3B6D11; }
-.testament-card.nt .testament-title { color: #185FA5; }
+.testament-card.ot .testament-title { color: #2C5E45; }
+.testament-card.nt .testament-title { color: #2F4B85; }
 .testament-nums { font-size: 24px; font-weight: 600; color: var(--color-text-primary); }
 .testament-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
 .testament-bar-wrap { height: 5px; border-radius: 4px; margin-top: 8px; overflow: hidden; background: var(--color-border-tertiary); }
 .testament-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
-.ot .testament-bar-fill { background: #639922; }
-.nt .testament-bar-fill { background: #378ADD; }
+.ot .testament-bar-fill { background: #3F7D5E; }
+.nt .testament-bar-fill { background: #4A6FB3; }
 
 .section-title {
   font-size: 11px;
@@ -345,14 +335,14 @@ html, body {
   -webkit-user-select: none;
   min-height: 44px;
 }
-.book-header:active { background: #e9eaec; }
+.book-header:active { background: #E8EBF2; }
 .book-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--color-border-secondary); }
-.book-dot.partial-ot{background:#97C459;}.book-dot.full-ot{background:#639922;}
-.book-dot.partial-nt{background:#85B7EB;}.book-dot.full-nt{background:#378ADD;}
+.book-dot.partial-ot{background:#9CC3AE;}.book-dot.full-ot{background:#3F7D5E;}
+.book-dot.partial-nt{background:#B4C3E0;}.book-dot.full-nt{background:#4A6FB3;}
 .book-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); width: 44px; flex-shrink: 0; }
 .book-bar-wrap { flex: 1; height: 5px; border-radius: 4px; overflow: hidden; background: var(--color-border-tertiary); }
 .book-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
-.ot-bar{background:#639922;}.nt-bar{background:#378ADD;}
+.ot-bar{background:#3F7D5E;}.nt-bar{background:#4A6FB3;}
 .book-pct { font-size: 12px; font-weight: 600; color: var(--color-text-primary); width: 36px; text-align: right; flex-shrink: 0; }
 .book-fraction { font-size: 11px; color: var(--color-text-secondary); width: 38px; text-align: right; flex-shrink: 0; }
 .expand-arrow { font-size: 10px; color: var(--color-text-secondary); flex-shrink: 0; transition: transform 0.2s; }
@@ -377,25 +367,25 @@ html, body {
 /* 탭 안의 하위 메뉴 (읽기 체크: 날짜별/성경별, 달성률: 권별/월별) */
 .sub-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 10px; background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); }
 .sub-tab-btn { flex: 1; min-height: 38px; border: none; border-radius: 7px; background: none; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font-sans); }
-.sub-tab-btn.active { background: #185FA5; color: #fff; }
+.sub-tab-btn.active { background: #2F4B85; color: #fff; }
 .sub-hint { font-size: 12px; color: var(--color-text-secondary); margin: 0 2px 12px; line-height: 1.5; word-break: keep-all; }
 
 /* 월별 달성률 */
 .month-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: var(--color-text-secondary); margin: 0 2px 10px; }
 .month-legend span { display: inline-flex; align-items: center; gap: 4px; }
-.mcell { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #d1d5db; background: #fff; flex-shrink: 0; box-sizing: border-box; }
-.mcell.done { background: #7DB33A; border-color: #639922; }
-.mcell.part { background: linear-gradient(135deg, #7DB33A 50%, #F9C9C4 50%); border-color: #D9776C; }
-.mcell.miss { background: #F9C9C4; border-color: #D9776C; }
-.mcell.wait-part { background: linear-gradient(135deg, #7DB33A 50%, #fff 50%); border-color: #97C459; }
+.mcell { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #D3D8E3; background: #fff; flex-shrink: 0; box-sizing: border-box; }
+.mcell.done { background: #5A9A79; border-color: #3F7D5E; }
+.mcell.part { background: linear-gradient(135deg, #5A9A79 50%, #F0C9CC 50%); border-color: #C4616B; }
+.mcell.miss { background: #F0C9CC; border-color: #C4616B; }
+.mcell.wait-part { background: linear-gradient(135deg, #5A9A79 50%, #fff 50%); border-color: #9CC3AE; }
 .mcell.sun { border-radius: 50%; }
 .mstat { border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 6px; background: var(--color-background-primary); overflow: hidden; }
 .mstat-head { display: block; width: 100%; padding: 11px 12px; border: none; background: none; text-align: left; cursor: pointer; font-family: var(--font-sans); color: var(--color-text-primary); }
 .mstat-head:active { background: var(--color-background-secondary); }
 .mstat-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .mstat-name { font-size: 14px; font-weight: 600; width: 34px; flex-shrink: 0; }
-.mstat-badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 9px; background: #FDECEA; color: #A32D20; white-space: nowrap; }
-.mstat-badge.ok { background: #EAF3DE; color: #3B6D11; }
+.mstat-badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 9px; background: #F9EAEB; color: #9B2C3B; white-space: nowrap; }
+.mstat-badge.ok { background: #E7F1EB; color: #2C5E45; }
 .mstat-badge.wait { background: var(--color-background-secondary); color: var(--color-text-secondary); }
 .mstat-nums { margin-left: auto; font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
 .mstat-nums b { font-size: 13px; color: var(--color-text-primary); margin-right: 5px; }
@@ -411,19 +401,19 @@ html, body {
 .mrow-date { width: 88px; flex-shrink: 0; font-size: 12px; color: var(--color-text-secondary); }
 .mrow-items { flex: 1; word-break: keep-all; }
 .mrow-go { font-size: 16px; color: var(--color-text-tertiary); }
-.mstat-empty { font-size: 13px; color: #3B6D11; padding: 6px 0; }
+.mstat-empty { font-size: 13px; color: #2C5E45; padding: 6px 0; }
 
 /* 장을 눌렀을 때 나오는 안내 토스트 */
-.chap-toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom)); max-width: 480px; margin: 0 auto; z-index: 95; display: none; padding: 12px 14px; border-radius: 12px; background: #12304F; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+.chap-toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom)); max-width: 480px; margin: 0 auto; z-index: 95; display: none; padding: 12px 14px; border-radius: 12px; background: #1B2746; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
 .chap-toast.open { display: block; }
 .chap-toast-msg { font-size: 13px; font-weight: 600; line-height: 1.5; }
 .chap-toast-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chap-toast-btn { min-height: 36px; padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.45); background: none; color: #fff; font-size: 12px; cursor: pointer; font-family: var(--font-sans); }
 .chap-toast-btn:active { background: rgba(255,255,255,0.2); }
-@keyframes chapFlash { 0%,60% { box-shadow: 0 0 0 3px #EF9F27; } 100% { box-shadow: 0 0 0 3px rgba(239,159,39,0); } }
+@keyframes chapFlash { 0%,60% { box-shadow: 0 0 0 3px #C08A35; } 100% { box-shadow: 0 0 0 3px rgba(239,159,39,0); } }
 .chap-flash { animation: chapFlash 2.5s ease-out; }
-.chap.done-ot{background:#EAF3DE;color:#3B6D11;border:1px solid #97C459;}
-.chap.done-nt{background:#E6F1FB;color:#185FA5;border:1px solid #85B7EB;}
+.chap.done-ot{background:#E7F1EB;color:#2C5E45;border:1px solid #9CC3AE;}
+.chap.done-nt{background:#E6ECF7;color:#2F4B85;border:1px solid #B4C3E0;}
 .chap.not-in-plan{background:var(--color-background-secondary);color:var(--color-text-tertiary);border:1px solid var(--color-border-tertiary);font-style:italic;}
 .chap.todo{background:var(--color-background-primary);color:var(--color-text-secondary);border:1px solid var(--color-border-secondary);}
 
@@ -440,7 +430,7 @@ html, body {
 .stat-label { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
 
 .progress-bar-wrap { background: var(--color-background-secondary); border-radius: 8px; height: 5px; margin: 0 0 12px; overflow: hidden; }
-.progress-bar { height: 100%; background: #639922; border-radius: 8px; transition: width 0.3s; }
+.progress-bar { height: 100%; background: #3F7D5E; border-radius: 8px; transition: width 0.3s; }
 
 .month-nav {
   display: flex;
@@ -478,7 +468,7 @@ html, body {
   white-space: nowrap;
 }
 .month-all-btn:active { background: var(--color-background-secondary); }
-.month-all-btn.active { border-color: #97C459; background: #EAF3DE; color: #3B6D11; }
+.month-all-btn.active { border-color: #9CC3AE; background: #E7F1EB; color: #2C5E45; }
 .show-done-btn {
   font-size: 13px;
   padding: 8px 14px;
@@ -508,7 +498,7 @@ html, body {
 .week-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); flex: 1; }
 .week-pct-txt { font-size: 12px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; }
 .week-bar-wrap { width: 48px; height: 4px; background: var(--color-border-tertiary); border-radius: 4px; overflow: hidden; }
-.week-bar { height: 100%; border-radius: 4px; background: #97C459; transition: width 0.3s; }
+.week-bar { height: 100%; border-radius: 4px; background: #9CC3AE; transition: width 0.3s; }
 .week-all-btn {
   font-size: 12px;
   padding: 5px 10px;
@@ -522,7 +512,7 @@ html, body {
   min-height: 32px;
 }
 .week-all-btn:active { background: var(--color-background-primary); }
-.week-all-btn.active { border-color: #97C459; background: #EAF3DE; color: #3B6D11; }
+.week-all-btn.active { border-color: #9CC3AE; background: #E7F1EB; color: #2C5E45; }
 
 /* Day rows */
 .day-row {
@@ -536,13 +526,13 @@ html, body {
   background: var(--color-background-primary);
   min-height: 40px;
 }
-.day-row.done-row { background: #f7fcf0; border-color: #b8e08a; }
-.day-row.today-row { border: 2px solid #378ADD; background: #f0f6ff; }
-.day-row.sunday-row { background: #FEF9EE; border-color: #FAC775; }
-.day-row.sunday-row.done-row { background: #FEF9EE; border-color: #EF9F27; }
+.day-row.done-row { background: #F6FAF7; border-color: #CFE2D7; }
+.day-row.today-row { border: 2px solid #4A6FB3; background: #F4F6FB; }
+.day-row.sunday-row { background: #FCF9F2; border-color: #E3CC9C; }
+.day-row.sunday-row.done-row { background: #FCF9F2; border-color: #C08A35; }
 .day-row.collapsed { cursor: pointer; }
 .day-row.collapsed:active { background: var(--color-background-secondary); }
-.day-row.sunday-row.collapsed:active { background: #FEF3D6; }
+.day-row.sunday-row.collapsed:active { background: #F8F0DD; }
 
 .dbadge {
   width: 26px;
@@ -557,10 +547,10 @@ html, body {
   background: var(--color-background-secondary);
   color: var(--color-text-secondary);
 }
-.day-row.done-row .dbadge { background: #639922; color: #fff; }
-.day-row.today-row .dbadge { background: #378ADD; color: #fff; }
-.day-row.sunday-row .dbadge { background: #EF9F27; color: #fff; font-size: 10px; }
-.day-row.sunday-row.done-row .dbadge { background: #BA7517; color: #fff; }
+.day-row.done-row .dbadge { background: #3F7D5E; color: #fff; }
+.day-row.today-row .dbadge { background: #4A6FB3; color: #fff; }
+.day-row.sunday-row .dbadge { background: #C08A35; color: #fff; font-size: 10px; }
+.day-row.sunday-row.done-row .dbadge { background: #9C6E25; color: #fff; }
 
 .dlabel {
   font-size: 11px;
@@ -571,16 +561,16 @@ html, body {
   width: 68px;
   line-height: 1.4;
 }
-.day-row.done-row .dlabel { color: #3B6D11; }
-.day-row.sunday-row .dlabel { color: #854F0B; width: auto; max-width: 110px; }
+.day-row.done-row .dlabel { color: #2C5E45; }
+.day-row.sunday-row .dlabel { color: #7A5517; width: auto; max-width: 110px; }
 
 .today-tag {
   display: inline-block;
   font-size: 10px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #E6F1FB;
-  color: #185FA5;
+  background: #E6ECF7;
+  color: #2F4B85;
   font-weight: 500;
   margin-left: 2px;
 }
@@ -589,8 +579,8 @@ html, body {
   font-size: 10px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #FAEEDA;
-  color: #854F0B;
+  background: #F5EBD6;
+  color: #7A5517;
   font-weight: 500;
   margin-left: 2px;
 }
@@ -640,13 +630,13 @@ html, body {
   margin-left: 1px;
 }
 .ichip-link:active { background: rgba(0,0,0,0.18); }
-.ichip.done .ichip-link { background: rgba(99,153,34,0.18); color: #3B6D11; }
-.ichip.sunday-chip .ichip-link { background: rgba(239,159,39,0.15); color: #854F0B; }
-.ichip.sunday-chip.done .ichip-link { background: rgba(186,117,23,0.18); color: #633806; }
+.ichip.done .ichip-link { background: rgba(99,153,34,0.18); color: #2C5E45; }
+.ichip.sunday-chip .ichip-link { background: rgba(239,159,39,0.15); color: #7A5517; }
+.ichip.sunday-chip.done .ichip-link { background: rgba(186,117,23,0.18); color: #5E4312; }
 .ichip:active { border-color: var(--color-border-primary); }
-.ichip.done { background: #EAF3DE; border-color: #97C459; }
-.ichip.sunday-chip { background: #FEF3D6; border-color: #FAC775; }
-.ichip.sunday-chip.done { background: #FAEEDA; border-color: #EF9F27; }
+.ichip.done { background: #E7F1EB; border-color: #9CC3AE; }
+.ichip.sunday-chip { background: #F8F0DD; border-color: #E3CC9C; }
+.ichip.sunday-chip.done { background: #F5EBD6; border-color: #C08A35; }
 
 .icheck {
   width: 12px;
@@ -659,22 +649,22 @@ html, body {
   font-size: 8px;
   flex-shrink: 0;
 }
-.ichip.done .icheck { background: #639922; border-color: #639922; color: #fff; }
-.ichip.sunday-chip.done .icheck { background: #BA7517; border-color: #BA7517; color: #fff; }
+.ichip.done .icheck { background: #3F7D5E; border-color: #3F7D5E; color: #fff; }
+.ichip.sunday-chip.done .icheck { background: #9C6E25; border-color: #9C6E25; color: #fff; }
 .itext { font-size: 11px; color: var(--color-text-primary); font-weight: 400; }
-.ichip.done .itext { color: #3B6D11; }
-.ichip.sunday-chip.done .itext { color: #633806; }
+.ichip.done .itext { color: #2C5E45; }
+.ichip.sunday-chip.done .itext { color: #5E4312; }
 
 .mini-chip {
   font-size: 12px;
   padding: 3px 8px;
   border-radius: 10px;
-  background: #EAF3DE;
-  color: #3B6D11;
-  border: 1px solid #97C459;
+  background: #E7F1EB;
+  color: #2C5E45;
+  border: 1px solid #9CC3AE;
   white-space: nowrap;
 }
-.mini-chip.sunday-mc { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
+.mini-chip.sunday-mc { background: #F5EBD6; color: #5E4312; border-color: #C08A35; }
 
 /* YouTube 오늘의 듣기 카드 */
 .today-youtube-card {
@@ -753,8 +743,8 @@ html, body {
   padding: 12px 14px;
   margin-bottom: 10px;
   border-radius: var(--border-radius-lg);
-  background: linear-gradient(135deg, #EEF4FD 0%, #E1EDFB 100%);
-  border: 1px solid #85B7EB;
+  background: linear-gradient(135deg, #F1F4FA 0%, #DCE4F3 100%);
+  border: 1px solid #B4C3E0;
   cursor: pointer;
   text-decoration: none;
   color: inherit;
@@ -762,14 +752,14 @@ html, body {
   min-height: 60px;
 }
 .today-bible-card:active {
-  background: linear-gradient(135deg, #E1EDFB 0%, #D3E5F8 100%);
+  background: linear-gradient(135deg, #DCE4F3 0%, #DCE4F3 100%);
   transform: scale(0.995);
 }
 .bible-icon-box {
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  background: #185FA5;
+  background: #2F4B85;
   color: #fff;
   display: flex;
   align-items: center;
@@ -782,7 +772,7 @@ html, body {
 .bible-card-title {
   font-size: 13px;
   font-weight: 600;
-  color: #12457A;
+  color: #22335E;
   margin-bottom: 2px;
   display: flex;
   align-items: center;
@@ -794,26 +784,26 @@ html, body {
   font-weight: 500;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #185FA5;
+  background: #2F4B85;
   color: #fff;
 }
 .bible-card-sub {
   font-size: 12px;
-  color: #2c5a86;
+  color: #4A5878;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.bible-card-arrow { font-size: 14px; color: #12457A; flex-shrink: 0; margin-left: 4px; }
+.bible-card-arrow { font-size: 14px; color: #22335E; flex-shrink: 0; margin-left: 4px; }
 
 /* 오늘의 말씀 · 유튜브 카드를 나란히 */
-.today-row { display: flex; gap: 8px; margin-bottom: 12px; }
-.today-row > div { flex: 1 1 0; min-width: 0; }
-.today-row > div:empty { display: none; }
-.today-row .today-bible-card, .today-row .today-youtube-card { height: 100%; margin-bottom: 0; padding: 9px 10px; gap: 9px; min-height: 0; }
-.today-row .bible-icon-box, .today-row .yt-icon-box { width: 34px; height: 34px; }
-.today-row .bible-card-title, .today-row .yt-card-title { gap: 2px 6px; }
-.today-row .bible-card-title span, .today-row .yt-card-title span { white-space: nowrap; }
+.today-cards { display: flex; gap: 8px; margin-bottom: 12px; }
+.today-cards > div { flex: 1 1 0; min-width: 0; }
+.today-cards > div:empty { display: none; }
+.today-cards .today-bible-card, .today-cards .today-youtube-card { height: 100%; margin-bottom: 0; padding: 9px 10px; gap: 9px; min-height: 0; }
+.today-cards .bible-icon-box, .today-cards .yt-icon-box { width: 34px; height: 34px; }
+.today-cards .bible-card-title, .today-cards .yt-card-title { gap: 2px 6px; }
+.today-cards .bible-card-title span, .today-cards .yt-card-title span { white-space: nowrap; }
 
 /* 성경읽기 리더 오버레이 */
 .reader-overlay {
@@ -831,7 +821,7 @@ html, body {
   justify-content: space-between;
   gap: 8px;
   padding: 10px 8px 10px 14px;
-  background: #12457A;
+  background: #22335E;
   color: #fff;
   flex-shrink: 0;
   min-height: 48px;
@@ -882,8 +872,8 @@ html, body {
   flex-shrink: 0;
   white-space: nowrap;
 }
-.reader-jump-chip.active { background: #185FA5; color: #fff; border-color: #185FA5; }
-.reader-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #e5e7eb; min-height: 0; overflow-anchor: none; }
+.reader-jump-chip.active { background: #2F4B85; color: #fff; border-color: #2F4B85; }
+.reader-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #E6E9F0; min-height: 0; overflow-anchor: none; }
 .reader-item { background: #fff; margin-bottom: 8px; }
 .reader-item-header {
   display: flex;
@@ -920,17 +910,17 @@ html, body {
   min-height: 36px;
   white-space: nowrap;
 }
-.reader-ver-btn.on { background: #185FA5; border-color: #185FA5; color: #fff; font-weight: 600; }
+.reader-ver-btn.on { background: #2F4B85; border-color: #2F4B85; color: #fff; font-weight: 600; }
 .reader-ver-btn.on::before { content: '✓ '; }
 .reader-col-labels {
   display: none;
   gap: 12px;
   padding: 6px 18px;
-  background: #F5F8FC;
+  background: #F6F7FB;
   border-bottom: 1px solid var(--color-border-secondary);
   font-size: 11px;
   font-weight: 700;
-  color: #185FA5;
+  color: #2F4B85;
   flex-shrink: 0;
 }
 .reader-col-labels.show { display: grid; }
@@ -967,7 +957,7 @@ html, body {
   min-height: 32px;
 }
 .reader-tool-btn:disabled { opacity: 0.35; }
-.reader-tool-btn.view { background: #fff; color: #12457A; border-color: #fff; }
+.reader-tool-btn.view { background: #fff; color: #22335E; border-color: #fff; }
 
 /* 책 보기 */
 .reader-book { display: none; flex: 1; min-height: 0; flex-direction: column; background: #fff; }
@@ -987,12 +977,12 @@ html, body {
   color: var(--color-text-primary);
 }
 .bookflow p { margin: 0 0 0.45em; }
-.bookflow sup { font-size: 0.65em; color: #185FA5; font-weight: 600; margin-right: 4px; position: relative; top: -0.45em; vertical-align: baseline; }
+.bookflow sup { font-size: 0.65em; color: #2F4B85; font-weight: 600; margin-right: 4px; position: relative; top: -0.45em; vertical-align: baseline; }
 .bk-cover, .bk-toc { break-after: column; -webkit-column-break-after: always; }
 .bk-day { break-before: column; -webkit-column-break-before: always; }
 .bk-cover { text-align: center; padding-top: 7vh; }
-.bk-cover-icon { width: 96px; height: 96px; margin: 0 auto 18px; border-radius: 22px; background: linear-gradient(135deg, #EEF4FD, #DCEAFA); display: flex; align-items: center; justify-content: center; font-size: 48px; box-shadow: 0 4px 14px rgba(20,30,60,0.12); }
-.bk-cover .kicker { color: #185FA5; font-weight: 700; margin: 0.2em 0; font-size: 0.82em; }
+.bk-cover-icon { width: 96px; height: 96px; margin: 0 auto 18px; border-radius: 22px; background: linear-gradient(135deg, #F1F4FA, #DCE4F3); display: flex; align-items: center; justify-content: center; font-size: 48px; box-shadow: 0 4px 14px rgba(20,30,60,0.12); }
+.bk-cover .kicker { color: #2F4B85; font-weight: 700; margin: 0.2em 0; font-size: 0.82em; }
 .bk-cover h1 { font-size: 1.9em; line-height: 1.25; font-weight: 800; letter-spacing: -0.03em; margin: 0.3em 0; }
 .bk-cover .cmeta { color: var(--color-text-secondary); font-size: 0.9em; margin-top: 1.2em; }
 .bk-cover .chint { color: var(--color-text-tertiary); font-size: 0.75em; margin-top: 3em; }
@@ -1000,28 +990,28 @@ html, body {
 .bk-toc ol { list-style: none; margin: 0; padding: 0; }
 .bk-toc li button { display: flex; align-items: baseline; gap: 6px; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; font-size: 0.88em; padding: 0.3em 0; cursor: pointer; line-height: 1.4; }
 .bk-toc .tt { max-width: 84%; }
-.bk-toc .tt b { color: #185FA5; margin-right: 6px; font-weight: 700; }
+.bk-toc .tt b { color: #2F4B85; margin-right: 6px; font-weight: 700; }
 .bk-toc .dots { flex: 1; border-bottom: 1px dotted var(--color-text-tertiary); transform: translateY(-4px); min-width: 12px; }
-.bk-toc .pn { min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; color: #185FA5; font-weight: 700; }
+.bk-toc .pn { min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; color: #2F4B85; font-weight: 700; }
 .bk-chap + .bk-chap { margin-top: 1.4em; }
-.bk-chap .cn { color: #185FA5; font-weight: 800; font-size: 0.78em; letter-spacing: 0.04em; margin: 0 0 0.2em; }
+.bk-chap .cn { color: #2F4B85; font-weight: 800; font-size: 0.78em; letter-spacing: 0.04em; margin: 0 0 0.2em; }
 .bk-chap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0.1em 0 0.6em; padding-bottom: 0.45em; border-bottom: 1px solid var(--color-border-secondary); break-after: avoid; -webkit-column-break-after: avoid; }
 .bk-chap-head h2 { font-size: 1.35em; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
 .bk-verses.cols-2 { font-size: 0.9em; line-height: 1.7; }
 .bk-verses.cols-3 { font-size: 0.8em; line-height: 1.6; }
 .bk-verses .reader-msg { padding: 16px 0; }
 .bk-foot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--color-border-secondary); flex-shrink: 0; }
-.bk-foot > button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--color-border-secondary); background: #F5F8FC; color: #185FA5; font-size: 22px; cursor: pointer; flex-shrink: 0; }
+.bk-foot > button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--color-border-secondary); background: #F6F7FB; color: #2F4B85; font-size: 22px; cursor: pointer; flex-shrink: 0; }
 .bk-foot > button:disabled { opacity: 0.3; }
 .bk-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--color-text-secondary); text-align: center; }
-.bk-mid input { width: 100%; accent-color: #185FA5; }
+.bk-mid input { width: 100%; accent-color: #2F4B85; }
 .bk-mid span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 주별 읽기 버튼 */
-.week-read-btn { font-size: 12px; padding: 5px 8px; border-radius: var(--border-radius-md); border: 1px solid #85B7EB; background: #EEF4FD; color: #12457A; font-family: var(--font-sans); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.week-read-btn { font-size: 12px; padding: 5px 8px; border-radius: var(--border-radius-md); border: 1px solid #B4C3E0; background: #F1F4FA; color: #22335E; font-family: var(--font-sans); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .reader-verses sup {
   font-size: 11px;
-  color: #185FA5;
+  color: #2F4B85;
   font-weight: 600;
   margin-right: 5px;
   vertical-align: baseline;
@@ -1035,7 +1025,7 @@ html, body {
   padding: 8px 16px;
   border-radius: var(--border-radius-md);
   border: none;
-  background: #185FA5;
+  background: #2F4B85;
   color: #fff;
   font-family: var(--font-sans);
   cursor: pointer;
@@ -1055,7 +1045,7 @@ html, body {
   min-height: 32px;
 }
 .day-btn:active { background: var(--color-background-secondary); }
-.day-btn.active { border-color: #97C459; background: #EAF3DE; color: #3B6D11; }
+.day-btn.active { border-color: #9CC3AE; background: #E7F1EB; color: #2C5E45; }
 .expand-icon { font-size: 10px; color: var(--color-text-secondary); flex-shrink: 0; }
 
 /* 성경 연속 읽기 카드 */
@@ -1073,16 +1063,16 @@ html, body {
   flex: 1;
   padding: 10px 8px;
   border-radius: var(--border-radius-md);
-  border: 1px solid #85B7EB;
-  background: #EEF4FD;
-  color: #12457A;
+  border: 1px solid #B4C3E0;
+  background: #F1F4FA;
+  color: #22335E;
   font-size: 13px;
   font-weight: 600;
   font-family: var(--font-sans);
   cursor: pointer;
   min-height: 42px;
 }
-.cont-btn:active { background: #DCEAFA; }
+.cont-btn:active { background: #DCE4F3; }
 
 /* N독 완료 카드 */
 .round-card {
@@ -1090,7 +1080,7 @@ html, body {
   margin-bottom: 10px;
   border-radius: var(--border-radius-lg);
   background: linear-gradient(135deg, #FFF8E6 0%, #FCEFC9 100%);
-  border: 1px solid #EFB94A;
+  border: 1px solid #D9B56A;
   text-align: center;
 }
 .round-card-title { font-size: 16px; font-weight: 700; color: #7A4B00; }
@@ -1109,14 +1099,14 @@ html, body {
   min-height: 42px;
 }
 .round-history { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.round-chip { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #FFF4D6; border: 1px solid #EFB94A; color: #7A4B00; font-weight: 500; }
-.lb-round { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #FFF4D6; border: 1px solid #EFB94A; color: #7A4B00; margin-left: 2px; white-space: nowrap; flex-shrink: 0; }
+.round-chip { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #FFF4D6; border: 1px solid #D9B56A; color: #7A4B00; font-weight: 500; }
+.lb-round { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #FFF4D6; border: 1px solid #D9B56A; color: #7A4B00; margin-left: 2px; white-space: nowrap; flex-shrink: 0; }
 
 /* 리더: 날짜 표시 / 읽음 체크 */
 .reader-item-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .reader-item-date { font-size: 11px; color: var(--color-text-secondary); font-weight: 500; white-space: nowrap; }
-.reader-item-date.today { color: #fff; background: #185FA5; padding: 1px 7px; border-radius: 10px; }
-.reader-item-date.sunday { color: #854F0B; }
+.reader-item-date.today { color: #fff; background: #2F4B85; padding: 1px 7px; border-radius: 10px; }
+.reader-item-date.sunday { color: #7A5517; }
 .reader-check {
   font-size: 12px;
   padding: 5px 10px;
@@ -1129,20 +1119,92 @@ html, body {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.reader-check.done { background: #EAF3DE; border-color: #97C459; color: #3B6D11; font-weight: 600; }
+.reader-check.done { background: #E7F1EB; border-color: #9CC3AE; color: #2C5E45; font-weight: 600; }
 .reader-verses.pending { min-height: 180px; }
+
+/* ===== 디자인 정리: 성경책의 남색 표지, 금박, 붉은 가름끈 ===== */
+button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offset: 2px; }
+.user-switch-btn { white-space: nowrap; border: none; color: #B4C3E0; padding: 8px 0 8px 4px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; flex-shrink: 0; }
+.user-switch-btn:active { background: none; color: #fff; }
+.app-foot { padding: 14px 14px 4px; text-align: center; font-size: 11px; color: var(--color-text-secondary); }
+
+/* 탭: 상자 대신 밑줄 */
+.tab-bar { top: var(--header-h); padding: 0 14px; gap: 0; }
+.tab-btn { border: none; border-radius: 0; padding: 12px 4px 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab-btn.active { background: none; color: var(--cover); border-bottom-color: var(--cover); font-weight: 600; }
+.sub-tabs { border: none; padding: 3px; border-radius: 8px; }
+.sub-tab-btn { min-height: 34px; border-radius: 6px; }
+.sub-tab-btn.active { background: #fff; color: var(--cover); font-weight: 600; box-shadow: 0 1px 2px rgba(34,51,94,0.18); }
+
+/* 연속 읽기: 상자를 없애고 한 묶음 버튼으로 */
+.cont-card { background: none; border: none; padding: 0; margin-bottom: 10px; }
+.cont-title { font-size: 13px; }
+.cont-sub { font-size: 11px; }
+.cont-btns { gap: 0; margin-top: 7px; border: 1px solid var(--color-border-secondary); border-radius: 8px; overflow: hidden; }
+.cont-btn { border: none; border-radius: 0; background: #fff; color: var(--cover); font-weight: 500; font-size: 13px; min-height: 40px; padding: 8px 4px; white-space: nowrap; }
+.cont-btn + .cont-btn { border-left: 1px solid var(--color-border-secondary); }
+
+/* 오늘 카드 */
+.today-cards .today-bible-card, .today-cards .today-youtube-card { background: #fff; border: 1px solid var(--color-border-secondary); border-radius: 8px; }
+.today-cards .today-bible-card:active, .today-cards .today-youtube-card:active { background: var(--color-background-secondary); }
+.today-cards .bible-icon-box, .today-cards .yt-icon-box { border-radius: 6px; box-shadow: none; }
+.today-cards .bible-icon-box { background: var(--cover); }
+.today-cards .yt-icon-box { background: #D8232A; }
+.bible-card-title, .yt-card-title { color: var(--color-text-primary); }
+.bible-card-sub, .yt-card-sub { color: var(--color-text-secondary); }
+.bible-card-today-tag, .yt-card-today-tag { background: none; padding: 0; font-size: 11px; font-weight: 400; color: var(--color-text-secondary); }
+
+/* 이번 달 숫자 */
+.stats-row { gap: 0; margin-bottom: 8px; }
+.stat-card { background: none; border-radius: 0; padding: 4px 8px; display: flex; flex-direction: column-reverse; }
+.stat-card + .stat-card { border-left: 1px solid var(--color-border-tertiary); }
+.stat-num { font-size: 19px; line-height: 1.35; }
+.stat-label { margin-top: 0; }
+.month-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; }
+.nav-btn { border: none; color: #2F4B85; padding: 8px 4px; font-size: 13px; }
+.nav-btn:active { background: none; opacity: 0.6; }
+.month-all-btn, .show-done-btn { min-height: 36px; padding: 6px 12px; }
+
+/* 읽기 목록: 칸마다 상자 대신 얇은 줄로 */
+.week-group { margin-bottom: 18px; }
+.week-header { background: none; border-radius: 0; padding: 6px 0; margin-bottom: 0; border-bottom: 1.5px solid var(--cover); }
+@media (max-width: 359px) { .week-bar-wrap { display: none; } }
+.week-label { white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--cover); }
+.week-all-btn, .week-read-btn, .day-btn { border-radius: 6px; }
+.day-row, .day-row.done-row, .day-row.sunday-row, .day-row.sunday-row.done-row, .day-row.today-row { background: none; border: none; border-bottom: 1px solid var(--color-border-tertiary); border-radius: 0; margin-bottom: 0; padding: 7px 2px; min-height: 44px; }
+.day-row.sunday-row, .day-row.sunday-row.done-row { background: #FCF9F2; }
+.day-row.today-row { background: #F4F6FB; }
+.dbadge { background: none; font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
+.day-row.done-row .dbadge { background: #E7F1EB; color: #2C5E45; }
+.day-row.sunday-row .dbadge, .day-row.sunday-row.done-row .dbadge { background: none; color: #7A5517; font-size: 11px; }
+/* 오늘: 붉은 가름끈 */
+.day-row.today-row .dbadge { width: 24px; height: 34px; margin: -7px 1px 0; padding-bottom: 7px; align-self: flex-start; border-radius: 0; background: var(--ribbon); color: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.today-tag { background: none; color: var(--ribbon); padding: 1px 2px; font-weight: 600; }
+.ichip { border-radius: 6px; background: #fff; }
+.mini-chip, .mini-chip.sunday-mc { border: none; background: none; padding: 3px 4px; border-radius: 0; }
+
+/* 달성률 */
+.testament-card, .testament-card.ot, .testament-card.nt { background: #fff; border: none; border-top: 3px solid #3F7D5E; border-radius: 0; padding: 10px 2px 4px; }
+.testament-card.nt { border-top-color: #4A6FB3; }
+.testament-row { gap: 18px; }
+.section-title { font-size: 13px; letter-spacing: 0; color: var(--cover); }
+.book-item, .mstat { border: none; border-bottom: 1px solid var(--color-border-tertiary); border-radius: 0; margin-bottom: 0; }
+.book-header { background: none; padding: 10px 2px; }
+.chapter-grid { border-top: none; padding: 2px 2px 14px; }
+.chap { border-radius: 6px; }
+.mstat-head { padding: 12px 2px; }
+.mstat-name { font-family: var(--font-serif); font-size: 16px; font-weight: 700; width: 38px; }
+.mstat-body { border-top: none; padding: 0 2px 12px; }
+.chap-toast { border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div id="app">
   <div class="header">
-    <div class="header-main">
-      <div class="header-title">
-        <h1>2026 성경읽기</h1>
-        <span class="total-pct-badge" id="total-pct-badge">0%</span>
-      </div>
-      <p id="round-subtitle">온누리 공동체 성경읽기표 1독</p>
-    </div>
+    <h1>2026 성경읽기</h1>
+    <span class="total-pct-badge" id="total-pct-badge">1독 0%</span>
+    <span class="header-org">온누리 공동체</span>
     <div class="user-bar" id="user-bar">
       <span id="user-name-display"></span>
       <button class="user-switch-btn" id="switch-user-btn" title="이름 변경">변경</button>
@@ -1150,9 +1212,9 @@ html, body {
   </div>
 
   <div class="tab-bar">
-    <button class="tab-btn active" id="tab-tracker" onclick="switchTab('tracker')">📅 읽기 체크</button>
-    <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">📊 달성률</button>
-    <button class="tab-btn" id="tab-social" onclick="switchTab('social')">👥 함께 읽기</button>
+    <button class="tab-btn active" id="tab-tracker" onclick="switchTab('tracker')">읽기 체크</button>
+    <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">달성률</button>
+    <button class="tab-btn" id="tab-social" onclick="switchTab('social')">함께 읽기</button>
   </div>
 
   <div class="view-content">
@@ -1173,8 +1235,8 @@ html, body {
         </div>
       </div>
       <div class="sub-tabs">
-        <button class="sub-tab-btn active" data-stats-sub="book">📚 권별</button>
-        <button class="sub-tab-btn" data-stats-sub="month">🗓 월별</button>
+        <button class="sub-tab-btn active" data-stats-sub="book">권별</button>
+        <button class="sub-tab-btn" data-stats-sub="month">월별</button>
       </div>
       <div id="stats-book-pane">
         <div class="section-title">구약</div>
@@ -1188,8 +1250,8 @@ html, body {
     <div id="tracker-view">
       <div id="round-wrap"></div>
       <div class="sub-tabs">
-        <button class="sub-tab-btn active" data-tracker-sub="date">📅 날짜별</button>
-        <button class="sub-tab-btn" data-tracker-sub="book">📖 성경별</button>
+        <button class="sub-tab-btn active" data-tracker-sub="date">날짜별</button>
+        <button class="sub-tab-btn" data-tracker-sub="book">성경별</button>
       </div>
       <div id="tracker-book-pane" style="display:none;">
         <div class="sub-hint">읽은 장을 누르면 체크되고, 날짜별 화면에도 함께 표시됩니다. 다시 누르면 해제됩니다.</div>
@@ -1200,7 +1262,7 @@ html, body {
       </div>
       <div id="tracker-date-pane">
       <div id="continuous-wrap"></div>
-      <div class="today-row">
+      <div class="today-cards">
         <div id="today-bible-wrap"></div>
         <div id="today-youtube-wrap"></div>
       </div>
@@ -1211,9 +1273,9 @@ html, body {
       </div>
       <div class="progress-bar-wrap"><div class="progress-bar" id="pbar" style="width:0%"></div></div>
       <div class="month-nav">
-        <button class="nav-btn" id="prev-btn">← 이전</button>
+        <button class="nav-btn" id="prev-btn">이전 달</button>
         <span class="month-title" id="month-label"></span>
-        <button class="nav-btn" id="next-btn">다음 →</button>
+        <button class="nav-btn" id="next-btn">다음 달</button>
       </div>
       <div class="month-all-bar">
         <button class="month-all-btn" id="month-all-btn">이번 달 전체 완료</button>
@@ -1235,6 +1297,7 @@ html, body {
       <div id="leaderboard-list"></div>
     </div>
   </div>
+  <p class="app-foot" id="round-subtitle">온누리 공동체 성경읽기표 1독</p>
 </div>
 
 <div class="chap-toast" id="chap-toast" role="status"></div>
@@ -1645,7 +1708,7 @@ function computeOverallProgress(checkedObj){
 function updateTotalPct(){
   const{pct}=computeOverallProgress();
   const badge=document.getElementById('total-pct-badge');
-  if(badge){badge.textContent=rounds.length?`${currentRound()}독 ${pct}%`:pct+'%';}
+  if(badge){badge.textContent=`${currentRound()}독 ${pct}%`;}
   updateRoundUI();
 }
 
@@ -1682,9 +1745,9 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
       <div class="book-header"><div class="book-dot ${dotClass}"></div><span class="book-name">${name}</span><div class="book-bar-wrap"><div class="book-bar-fill ${type}-bar" style="width:${pct}%"></div></div><span class="book-pct">${pct}%</span><span class="book-fraction">${planDone}/${planTotal}</span><span class="expand-arrow">▼</span></div>
       <div class="chapter-grid">
         <div class="chapter-label"><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${type==='ot'?'#EAF3DE':'#E6F1FB'};border:1px solid ${type==='ot'?'#97C459':'#85B7EB'};margin-right:4px;vertical-align:middle;"></span>완료</span>
-          <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ffffff;border:1px solid #d1d5db;margin-right:4px;vertical-align:middle;"></span>미완료</span>
-          <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#f3f4f6;border:1px solid #e5e7eb;margin-right:4px;vertical-align:middle;"></span>읽기표 외</span>
+          <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${type==='ot'?'#E7F1EB':'#E6ECF7'};border:1px solid ${type==='ot'?'#9CC3AE':'#B4C3E0'};margin-right:4px;vertical-align:middle;"></span>완료</span>
+          <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ffffff;border:1px solid #D3D8E3;margin-right:4px;vertical-align:middle;"></span>미완료</span>
+          <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#F3F5F9;border:1px solid #E6E9F0;margin-right:4px;vertical-align:middle;"></span>읽기표 외</span>
         </span></div>
         <div class="chaps">${chapHtml}</div>
       </div>
@@ -1810,8 +1873,8 @@ function showChapToast(msg,actions){
   chapToastTimer=setTimeout(hideChapToast,7000);
 }
 function chapName(book,chap){return `${book} ${chap}${book==='시'?'편':'장'}`;}
-function readAction(book,chap){return{label:'📖 본문 보기',run:()=>openReader([`${book} ${chap}`],0)};}
-function goActions(entries){return entries.map(en=>({label:`📅 ${en.label}로 이동`,run:()=>goToEntry(en)}));}
+function readAction(book,chap){return{label:'본문 보기',run:()=>openReader([`${book} ${chap}`],0)};}
+function goActions(entries){return entries.map(en=>({label:`${en.label}로 이동`,run:()=>goToEntry(en)}));}
 // 달성률 > 권별: 체크는 바꾸지 않고 언제 읽는 본문인지 보여 줌
 function onStatsChapTap(book,chap){
   const keys=(getChapterKeyMap()[book]||{})[chap];
@@ -1830,7 +1893,7 @@ function onCheckChapTap(book,chap){
   keys.forEach(k=>{if(willCheck)checked[k]=true;else delete checked[k];});
   save();renderMonth();
   const entries=entriesForKeys(keys);
-  const undo={label:'↩ 되돌리기',run:()=>{
+  const undo={label:'되돌리기',run:()=>{
     keys.forEach(k=>{if(before.includes(k))checked[k]=true;else delete checked[k];});
     save();renderMonth();
   }};
@@ -1950,7 +2013,7 @@ function renderMonth(){
           <span class="week-pct-txt">${wDn}/${wT} (${wP}%)</span>
           <div class="week-bar-wrap"><div class="week-bar" style="width:${wP}%"></div></div>
         </div>
-        <button class="week-read-btn" data-read-wi="${wi}" title="이 주 성경 이어 읽기">📖 읽기</button>
+        <button class="week-read-btn" data-read-wi="${wi}" title="이 주 성경 이어 읽기">읽기</button>
         <button class="week-all-btn${wAll?' active':''}" data-wi="${wi}">${wAll?'주 해제':'주 완료'}</button>
       </div>`;
 
@@ -2789,11 +2852,11 @@ function renderContinuousCard(){
   const wrap=document.getElementById('continuous-wrap');
   if(!wrap)return;
   wrap.innerHTML=`<div class="cont-card">
-    <div class="cont-title">📚 성경 연속 읽기 <span class="cont-sub">날짜와 함께 이어서 읽어요 · 📖 책처럼 넘겨 보기도 돼요</span></div>
+    <div class="cont-title">성경 연속 읽기 <span class="cont-sub">날짜순으로 이어 읽고, 책처럼 넘겨 볼 수도 있어요</span></div>
     <div class="cont-btns">
-      <button class="cont-btn" id="cont-week-btn">📆 이번 주</button>
-      <button class="cont-btn" id="cont-month-btn">📅 ${curMonth}월 한 달</button>
-      <button class="cont-btn" id="cont-year-btn">📖 1년 전체</button>
+      <button class="cont-btn" id="cont-week-btn">이번 주</button>
+      <button class="cont-btn" id="cont-month-btn">${curMonth}월 한 달</button>
+      <button class="cont-btn" id="cont-year-btn">1년 전체</button>
     </div>
   </div>`;
   document.getElementById('cont-week-btn').addEventListener('click',openThisWeekReader);
@@ -2848,7 +2911,7 @@ function renderTodayBible() {
   const passageText = compressPassages(entry.items);
   wrap.innerHTML = `
     <a class="today-bible-card" href="javascript:void(0)" id="today-bible-open">
-      <div class="bible-icon-box">📖</div>
+      <div class="bible-icon-box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.7v13.6c3.500-.2 6.500.3 8.500 1.700 2-1.400 5-1.900 8.500-1.700V4.700C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></div>
       <div class="bible-card-body">
         <div class="bible-card-title">
           <span>말씀 이어보기</span>
@@ -2892,7 +2955,7 @@ function updateUserBar(){
   const disp=document.getElementById('user-name-display');
   if(!bar||!disp)return;
   if(currentUserName){
-    disp.textContent=`🙋 ${currentUserName}님`;
+    disp.textContent=`${currentUserName}님`;
     bar.style.display='flex';
   } else {
     bar.style.display='none';
