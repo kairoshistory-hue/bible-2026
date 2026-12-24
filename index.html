@@ -2964,8 +2964,15 @@ function ttsVoice(lang){
   return vs.find(v=>v.localService)||vs[0]||null;
 }
 // 너무 긴 절은 중간에 끊기는 브라우저가 있어 문장부호·띄어쓰기에서 나눔
+// 문단 표시(○)처럼 소리 내어 읽으면 어색한 기호를 뺌. 화면의 본문은 그대로 둠
+function ttsClean(text){
+  return String(text||'')
+    .replace(/[\u2020-\u2022\u203B\u2190-\u21FF\u25A0-\u27BF\u2B00-\u2BFF\u3003\u3007\uFFEE*#]/g,' ')
+    .replace(/^\s*[ㅇOo0]\s+(?=[가-힣])/,'')
+    .replace(/\s+/g,' ').trim();
+}
 function ttsChunks(text){
-  const out=[];let t=String(text||'').replace(/\s+/g,' ').trim();
+  const out=[];let t=ttsClean(text);
   while(t.length>110){
     const head=t.slice(0,110);
     let c=Math.max(head.lastIndexOf('. '),head.lastIndexOf('? '),head.lastIndexOf('! '),head.lastIndexOf(', '));
