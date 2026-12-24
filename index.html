@@ -1142,6 +1142,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .cont-sub { font-size: 11px; }
 .cont-btns { gap: 0; margin-top: 7px; border: 1px solid var(--color-border-secondary); border-radius: 8px; overflow: hidden; }
 .cont-btn { border: none; border-radius: 0; background: #fff; color: var(--cover); font-weight: 500; font-size: 13px; min-height: 40px; padding: 8px 4px; white-space: nowrap; }
+.cont-btn.cont-unread { color: var(--ribbon); font-weight: 600; }
 .cont-btn + .cont-btn { border-left: 1px solid var(--color-border-secondary); }
 
 /* 오늘 카드 */
@@ -2267,6 +2268,21 @@ function pumpFetchQueue(){
 }
 
 // 하루치 본문 보기 (기존 사용처: 날짜 칩, 오늘의 말씀, 권별 달성률)
+// 1년 읽기표에서 아직 체크하지 않은 본문만 날짜순으로 모아 읽기
+// 읽는 중에 체크해도 목록은 그대로 두고, 다시 열 때 빠짐
+function openUnreadReader(){
+  const list=[],groups=[];
+  for(let m=1;m<=12;m++){
+    const all=[];
+    pushReaderEntries(m,buildMonthList(m),all,[],'none');
+    const left=all.filter(it=>!checked[it.key]);
+    if(!left.length)continue;
+    groups.push({label:`${m}월`,firstIdx:list.length});
+    list.push(...left);
+  }
+  if(!list.length){showChapToast('안 읽은 본문이 없어요. 읽기표를 모두 읽으셨습니다!',[]);return;}
+  openReaderList(list,0,{title:`안 읽은 곳 · ${list.length.toLocaleString()}장`,groups,bookByGroup:true,bookNote:' 안 읽은 곳'});
+}
 function openReader(items,startIdx,keys){
   const list=items.map((p,i)=>({passage:p,key:keys?keys[i]:undefined}));
   openReaderList(list,startIdx||0,{
@@ -2624,7 +2640,7 @@ function buildBookContent(){
   if(multiDay){
     const dated=items.filter(it=>it.date&&!it.sunday);
     const span=dated.length?`${dated[0].date} – ${dated[dated.length-1].date}`:'';
-    const title=readerOpts.bookByGroup?`2026년 ${readerGroups[bookRangeGroup].label}`:(readerOpts.bookTitle||readerOpts.title||'성경읽기');
+    const title=readerOpts.bookByGroup?`2026년 ${readerGroups[bookRangeGroup].label}${readerOpts.bookNote||''}`:(readerOpts.bookTitle||readerOpts.title||'성경읽기');
     html+=`<section class="bk-cover">
       <div class="bk-cover-icon">📖</div>
       <p class="kicker">2026 성경읽기 · 온누리 공동체</p>
@@ -2857,11 +2873,13 @@ function renderContinuousCard(){
       <button class="cont-btn" id="cont-week-btn">이번 주</button>
       <button class="cont-btn" id="cont-month-btn">${curMonth}월 한 달</button>
       <button class="cont-btn" id="cont-year-btn">1년 전체</button>
+      <button class="cont-btn cont-unread" id="cont-unread-btn">안 읽은 곳</button>
     </div>
   </div>`;
   document.getElementById('cont-week-btn').addEventListener('click',openThisWeekReader);
   document.getElementById('cont-month-btn').addEventListener('click',()=>openMonthReader(curMonth));
   document.getElementById('cont-year-btn').addEventListener('click',openYearReader);
+  document.getElementById('cont-unread-btn').addEventListener('click',openUnreadReader);
 }
 
 // 오늘 날짜의 읽기표 항목을 찾아 유튜브 카드를 그림
