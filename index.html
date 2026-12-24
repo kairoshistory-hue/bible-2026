@@ -1201,6 +1201,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .mstat-body { border-top: none; padding: 0 2px 12px; }
 .chap-toast { border-radius: 10px; }
 
+.book-read-btn { display: block; width: 100%; min-height: 42px; margin: 2px 0 12px; border: none; border-radius: 8px; background: var(--cover); color: #fff; font-size: 14px; font-weight: 500; font-family: var(--font-sans); cursor: pointer; }
+.book-read-btn:active { opacity: 0.8; }
+
 /* 읽어주기 */
 .tts-bar { display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 56px; padding: 6px 10px calc(6px + var(--safe-bottom)); background: #fff; border-top: 1px solid var(--color-border-secondary); }
 .tts-bar button { border: none; background: none; color: var(--cover); cursor: pointer; font-family: var(--font-sans); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -1271,7 +1274,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
         <button class="sub-tab-btn" data-tracker-sub="book">성경별</button>
       </div>
       <div id="tracker-book-pane" style="display:none;">
-        <div class="sub-hint">읽은 장을 누르면 체크되고, 날짜별 화면에도 함께 표시됩니다. 다시 누르면 해제됩니다.</div>
+        <div class="sub-hint">성경을 펼쳐 바로 이어 읽거나, 읽은 장을 눌러 체크하세요. 체크는 날짜별 화면에도 함께 표시됩니다.</div>
         <div class="section-title">구약</div>
         <div id="check-ot-books"></div>
         <div class="section-title" style="margin-top:8px;">신약</div>
@@ -1752,7 +1755,7 @@ function switchTab(tab){
   if(tab==='stats')renderStats();
   if(tab==='social')renderLeaderboard();
 }
-function renderBookListInto(containerEl,order,type,books,checkedObj,openState,onToggle,onChapTap){
+function renderBookListInto(containerEl,order,type,books,checkedObj,openState,onToggle,onChapTap,withRead){
   let html='';
   order.forEach(name=>{
     const b=books[name],totalChaps=BOOK_CHAPTERS[name]||0;
@@ -1772,6 +1775,7 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
     html+=`<div class="book-item${isOpen?' open':''}" data-book="${name}">
       <div class="book-header"><div class="book-dot ${dotClass}"></div><span class="book-name">${name}</span><div class="book-bar-wrap"><div class="book-bar-fill ${type}-bar" style="width:${pct}%"></div></div><span class="book-pct">${pct}%</span><span class="book-fraction">${planDone}/${planTotal}</span><span class="expand-arrow">▼</span></div>
       <div class="chapter-grid">
+        ${withRead&&isOpen?bookReadBtnHtml(name):''}
         <div class="chapter-label"><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${type==='ot'?'#E7F1EB':'#E6ECF7'};border:1px solid ${type==='ot'?'#9CC3AE':'#B4C3E0'};margin-right:4px;vertical-align:middle;"></span>완료</span>
           <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ffffff;border:1px solid #D3D8E3;margin-right:4px;vertical-align:middle;"></span>미완료</span>
@@ -1789,6 +1793,7 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
       onToggle();
     });
   });
+  containerEl.querySelectorAll('[data-read-book]').forEach(b=>b.addEventListener('click',()=>openBookReader(b.dataset.readBook,parseInt(b.dataset.readChap,10))));
   containerEl.querySelectorAll('.chap').forEach(c=>{
     c.addEventListener('click',(e)=>{
       e.stopPropagation();
@@ -1820,10 +1825,33 @@ function setStatsSub(sub){
   document.getElementById('stats-book-pane').style.display=sub==='book'?'block':'none';
   document.getElementById('stats-month-pane').style.display=sub==='month'?'block':'none';
 }
+// ===== 성경 한 권 이어 읽기 =====
+function bookUnit(book){return book==='시'?'편':'장';}
+function bookFullName(book){return TTS_BOOKS[GOODTV_BOOKS.indexOf(book)]||book;}
+function bookReadBtnHtml(book){
+  const map=getChapterKeyMap()[book]||{},total=BOOK_CHAPTERS[book]||0;
+  // 읽기표에 있는 장 가운데 아직 안 읽은 첫 장부터. 모두 읽었으면 1장부터
+  let first=0,any=false;
+  for(let c=1;c<=total;c++){
+    if(!map[c])continue;
+    if(map[c].every(k=>checked[k]))any=true;
+    else if(!first)first=c;
+  }
+  const from=any&&first?first:1;
+  return `<button class="book-read-btn" data-read-book="${book}" data-read-chap="${from}">${bookFullName(book)} ${from}${bookUnit(book)}부터 ${from>1?'이어 읽기':'읽기'}</button>`;
+}
+function openBookReader(book,chap){
+  const map=getChapterKeyMap()[book]||{},total=BOOK_CHAPTERS[book]||0,list=[];
+  for(let c=1;c<=total;c++)list.push({passage:`${book} ${c}`,keys:map[c]||[]});
+  openReaderList(list,Math.max(0,Math.min(total,chap||1)-1),{
+    title:`${bookFullName(book)} · ${total}${bookUnit(book)}`,
+    groups:list.map((_,i)=>({label:`${i+1}${bookUnit(book)}`,firstIdx:i}))
+  });
+}
 function renderCheckBooks(){
   const books=computeBookStats();
-  renderBookListInto(document.getElementById('check-ot-books'),OT_ORDER,'ot',books,checked,openCheckBooks,renderCheckBooks,onCheckChapTap);
-  renderBookListInto(document.getElementById('check-nt-books'),NT_ORDER,'nt',books,checked,openCheckBooks,renderCheckBooks,onCheckChapTap);
+  renderBookListInto(document.getElementById('check-ot-books'),OT_ORDER,'ot',books,checked,openCheckBooks,renderCheckBooks,onCheckChapTap,true);
+  renderBookListInto(document.getElementById('check-nt-books'),NT_ORDER,'nt',books,checked,openCheckBooks,renderCheckBooks,onCheckChapTap,true);
 }
 
 // 한 달의 읽기표를 날짜별 상태로 정리. past: 이미 지난 날(오늘은 제외)
@@ -1901,7 +1929,7 @@ function showChapToast(msg,actions){
   chapToastTimer=setTimeout(hideChapToast,7000);
 }
 function chapName(book,chap){return `${book} ${chap}${book==='시'?'편':'장'}`;}
-function readAction(book,chap){return{label:'본문 보기',run:()=>openReader([`${book} ${chap}`],0)};}
+function readAction(book,chap){return{label:'본문 보기',run:()=>openBookReader(book,chap)};}
 function goActions(entries){return entries.map(en=>({label:`${en.label}로 이동`,run:()=>goToEntry(en)}));}
 // 달성률 > 권별: 체크는 바꾸지 않고 언제 읽는 본문인지 보여 줌
 function onStatsChapTap(book,chap){
@@ -2580,22 +2608,26 @@ function changeReaderFs(d){
 }
 
 // 리더 안에서 바로 '읽음' 체크 (읽기 체크 탭과 같은 기록, 스크롤/책 보기 버튼 모두 갱신)
+// 본문 하나에 걸린 체크 키 (성경별 읽기에서는 같은 장이 여러 날짜에 있을 수 있음)
+function readerKeys(it){return it?(it.keys||(it.key?[it.key]:[])):[];}
 function toggleReaderCheck(i){
-  const k=readerItems[i]&&readerItems[i].key;
-  if(!k)return;
-  if(checked[k])delete checked[k];else checked[k]=true;
+  const keys=readerKeys(readerItems[i]);
+  if(!keys.length)return;
+  const val=!keys.every(k=>checked[k]);
+  keys.forEach(k=>{if(val)checked[k]=true;else delete checked[k];});
   save();
   renderMonth();
   if(curTab==='stats')renderStats();
   document.querySelectorAll(`#reader-overlay [data-check-i="${i}"]`).forEach(btn=>{
-    btn.classList.toggle('done',!!checked[k]);
-    btn.textContent=checked[k]?'✓ 읽음':'읽음 표시';
+    btn.classList.toggle('done',val);
+    btn.textContent=val?'✓ 읽음':'읽음 표시';
   });
 }
 function checkBtnHtml(i){
   const it=readerItems[i];
-  if(!it||!it.key)return'';
-  const isDone=!!checked[it.key];
+  const keys=readerKeys(it);
+  if(!keys.length)return'';
+  const isDone=keys.every(k=>checked[k]);
   return `<button class="reader-check${isDone?' done':''}" data-check-i="${i}">${isDone?'✓ 읽음':'읽음 표시'}</button>`;
 }
 
