@@ -1303,6 +1303,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .tts-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .tts-bar .tts-mark { min-height: 26px; padding: 2px 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .tts-bar .tts-mark[hidden] { display: none; }
+.tts-bar .tts-timer { flex-direction: column; width: 40px; height: 42px; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.tts-bar .tts-timer.on { color: var(--ribbon); }
+@media (max-width: 370px) { .tts-bar { gap: 2px; padding-left: 8px; padding-right: 8px; } .tts-bar .tts-skip { width: 28px; } .tts-bar .tts-timer { width: 32px; } .tts-bar .tts-rate button { width: 28px; } .tts-bar .tts-rate b { min-width: 34px; } .tts-bar .tts-info { padding: 0 2px; } }
+.timer-now { margin: 2px 0 14px; font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); word-break: keep-all; }
+.timer-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.timer-opts button { min-height: 50px; border: 1px solid var(--color-border-secondary); border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 16px; font-weight: 500; color: var(--cover); cursor: pointer; }
+.timer-opts button:active { background: var(--color-background-secondary); }
+.timer-opts button.sel { background: var(--cover); border-color: var(--cover); color: #fff; }
+.timer-opts .timer-off { grid-column: 1 / -1; font-size: 14px; color: var(--ribbon); }
 .tts-info { white-space: pre-line; font-size: 12px; line-height: 1.35; color: var(--color-text-secondary); padding: 0 4px; word-break: keep-all; }
 .tts-rate { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid var(--color-border-secondary); border-radius: 8px; }
 .tts-rate button { width: 34px; height: 38px; font-size: 17px; }
@@ -1430,6 +1439,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
   </div>
 </div>
 
+<div class="intro-back" id="timer-back">
+  <div class="intro-sheet" role="dialog" aria-modal="true" aria-labelledby="timer-title">
+    <div class="intro-head"><h2 id="timer-title">읽기 타이머</h2><button data-close-sheet aria-label="닫기">✕</button></div>
+    <p class="timer-now" id="timer-now"></p>
+    <div class="timer-opts" id="timer-opts"></div>
+  </div>
+</div>
+
 <div class="intro-back" id="verse-back">
   <div class="intro-sheet" role="dialog" aria-modal="true" aria-labelledby="verse-title">
     <div class="intro-head"><h2 id="verse-title"></h2><button data-close-sheet aria-label="닫기">✕</button></div>
@@ -1519,6 +1536,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
       <span class="tts-info" id="tts-info" aria-live="off"></span>
       <button class="tts-mark" id="tts-mark" hidden>저장·공유 ›</button>
     </span>
+    <button class="tts-timer" id="tts-timer" aria-label="읽기 타이머"></button>
     <span class="tts-rate">
       <button id="tts-slow" aria-label="느리게">−</button>
       <b id="tts-rate-val">1.0배</b>
@@ -2113,7 +2131,7 @@ function renderMarksList(){
       <button class="mk-act" data-mk-share="${escHtml(id)}">공유</button><button class="mk-act del" data-mk-del="${escHtml(id)}">빼기</button></div>`;
   }).join(''):`<div class="mk-empty">${marksTab==='b'?'아직 책갈피가 없어요.<br>본문에서 절을 길게 누르고 <b>책갈피 꽂기</b>를 누르세요.':'아직 담은 구절이 없어요.<br>본문에서 절을 길게 누르고 <b>마음에 든 구절에 담기</b>를 누르세요.'}</div>`;
 }
-function closeSheets(){document.getElementById('verse-back').classList.remove('open');}
+function closeSheets(){['verse-back','timer-back'].forEach(id=>document.getElementById(id).classList.remove('open'));}
 
 document.getElementById('verse-acts').addEventListener('click',e=>{
   const b=e.target.closest('[data-vact]'),q=menuVerse;
@@ -2867,6 +2885,7 @@ function openYearReader(){
 function closeReader(){
   readerTarget=null;
   ttsStop();
+  timerSet(0);
   readerToken++;
   if(readerObserver){readerObserver.disconnect();readerObserver=null;}
   document.getElementById('reader-overlay').classList.remove('open');
@@ -3508,9 +3527,37 @@ function ttsLock(on){
     }
   }else if(tts.lock){tts.lock.release().catch(()=>{});tts.lock=null;}
 }
+// ===== 읽기 타이머: 정한 시간만큼 읽어 준 뒤 멈춤 =====
+// min: 고른 시간(분, 0이면 안 씀), left: 남은 시간(ms), at: 시간을 재기 시작한 때(0이면 멈춰 있음)
+const TIMER_MINS=[5,10,30,60];
+const nap={min:0,left:0,at:0,tick:null};
+function timerName(m){return m===60?'1시간':`${m}분`;}
+function timerLeft(){return nap.left-(nap.at?Date.now()-nap.at:0);}
+function timerRun(on){
+  const left=timerLeft();
+  nap.left=left;
+  nap.at=on&&nap.min?Date.now():0;
+  clearInterval(nap.tick);
+  if(nap.at)nap.tick=setInterval(timerUI,5000);
+  timerUI();
+}
+function timerSet(min){
+  nap.min=min;nap.left=min*60000;nap.at=0;
+  timerRun(tts.on);
+}
+function timerUI(){
+  const b=document.getElementById('tts-timer'),m=Math.max(1,Math.ceil(timerLeft()/60000));
+  b.classList.toggle('on',!!nap.min);
+  b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/></svg>'+(nap.min?`<span>${m}분</span>`:'');
+  b.setAttribute('aria-label',nap.min?`읽기 타이머 ${m}분 남음`:'읽기 타이머');
+  if(!document.getElementById('timer-back').classList.contains('open'))return;
+  document.getElementById('timer-now').textContent=nap.min?`${m}분 남았어요. 멈춰 둔 동안에는 시간이 줄지 않아요.`:'고른 시간만큼 읽어 준 뒤 저절로 멈춰요.';
+  document.getElementById('timer-opts').innerHTML=TIMER_MINS.map(x=>`<button data-min="${x}"${x===nap.min?' class="sel"':''}>${timerName(x)}</button>`).join('')+(nap.min?'<button class="timer-off" data-min="0">타이머 끄기</button>':'');
+}
 function ttsPause(msg){
   ttsCancel();
   tts.on=false;
+  timerRun(false);
   ttsLock(false);
   ttsUI();
   if(msg)ttsInfo(msg);
@@ -3553,6 +3600,13 @@ function ttsSpeak(announce){
   const i=tts.i;
   ttsMark();
   ttsFollow(false);
+  // 시간이 다 되어도 읽던 절은 끝까지 읽고, 다음 절 앞에서 멈춤
+  if(nap.min&&timerLeft()<=0){
+    const t=timerName(nap.min);
+    ttsPause(`${t}이 지나 멈췄어요`);
+    timerSet(0);
+    return;
+  }
   ttsInfo(`${readerItems[i].passage} · ${v.n}절`);
   const parts=ttsChunks(v.text).map(text=>({text,lang:v.lang}));
   if(announce)parts.unshift({text:ttsTitle(i),lang:'ko'});
@@ -3587,7 +3641,7 @@ function ttsBegin(i,n,move){
   const busy=speechSynthesis.speaking||speechSynthesis.pending;
   ttsCancel();
   tts.on=true;tts.touch=0;
-  ttsUI();ttsLock(true);
+  ttsUI();ttsLock(true);timerRun(true);
   const run=tts.run;
   // 취소 직후 바로 읽으면 무시하는 브라우저가 있어 잠깐 띄움
   if(busy)setTimeout(()=>{if(run===tts.run)ttsOpen(i,n,move);},120);
@@ -3635,6 +3689,16 @@ function ttsVersionChanged(){
   tts.k=Math.max(0,tts.list.findIndex(x=>x.n===v.n));
   ttsMark();
 }
+document.getElementById('tts-timer').addEventListener('click',()=>{document.getElementById('timer-back').classList.add('open');timerUI();});
+document.getElementById('timer-back').addEventListener('click',e=>{
+  const b=e.target.closest('[data-min]');
+  if(b){
+    const m=+b.dataset.min;
+    timerSet(m);
+    if(!tts.on&&ttsOk)ttsInfo(m?`재생을 누르면 ${timerName(m)} 동안 읽어요`:'타이머를 껐어요');
+  }
+  if(b||e.target.id==='timer-back'||e.target.closest('[data-close-sheet]'))closeSheets();
+});
 document.getElementById('tts-play').addEventListener('click',ttsToggle);
 document.getElementById('tts-prev').addEventListener('click',()=>ttsGo(Math.max(0,(tts.i>=0?tts.i:ttsFirstVisible().i)-(tts.k>1?0:1))));
 document.getElementById('tts-next').addEventListener('click',()=>ttsGo((tts.i>=0?tts.i:ttsFirstVisible().i)+1));
@@ -3651,11 +3715,12 @@ function ttsTapVerse(e){
 ['touchstart','wheel'].forEach(t=>['reader-list','reader-book'].forEach(id=>document.getElementById(id).addEventListener(t,()=>{tts.touch=Date.now();},{passive:true})));
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible'||!tts.on)return;
-  ttsLock(true);
+  ttsLock(true);timerUI();
   const v=tts.list[tts.k];
   if(v&&!speechSynthesis.speaking&&!speechSynthesis.pending)ttsBegin(tts.i,v.n,false);
 });
 window.addEventListener('pagehide',()=>{if(tts.on)ttsPause();});
+timerUI();
 ttsUI();
 
 function renderContinuousCard(){
