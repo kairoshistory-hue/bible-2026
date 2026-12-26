@@ -1206,6 +1206,28 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 
 /* 책 소개 */
 .intro-line { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 38px; padding: 6px 16px; border: none; border-bottom: 1px solid var(--color-border-tertiary); background: #F6F7FB; color: #4A5878; font-size: 12px; line-height: 1.4; text-align: left; font-family: var(--font-sans); cursor: pointer; }
+.intro-line { flex-wrap: wrap; }
+.intro-line em { flex-basis: 100%; font-style: normal; font-size: 13px; line-height: 1.5; color: var(--color-text-primary); word-break: keep-all; }
+.intro-now { background: #F6F7FB; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.intro-now b { color: var(--cover); margin-right: 4px; }
+.intro-video { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 12px; padding: 8px 12px; border: 1px solid var(--color-border-secondary); border-radius: 8px; background: #fff; text-align: left; font-family: var(--font-sans); font-size: 14px; color: var(--color-text-primary); cursor: pointer; }
+.intro-video + .intro-video { margin-top: 6px; }
+.intro-video svg { flex-shrink: 0; }
+.intro-video small { margin-left: auto; font-size: 12px; color: var(--color-text-secondary); }
+.intro-player { position: relative; margin-top: 12px; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+.intro-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.intro-yt { display: inline-block; padding: 8px 0; font-size: 12px; color: #2F4B85; }
+.intro-more { border-top: 1px solid var(--color-border-tertiary); margin-top: 14px; }
+.intro-more + .intro-more { margin-top: 0; }
+.intro-more summary { padding: 13px 0; font-size: 14px; font-weight: 600; color: var(--cover); cursor: pointer; }
+.intro-more h3 { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin: 10px 0 4px; }
+.intro-more h3:first-of-type { margin-top: 0; }
+.intro-more p { font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.intro-rows { list-style: none; margin: 0; padding: 0 0 10px; }
+.intro-rows li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding: 5px 0; font-size: 14px; line-height: 1.55; word-break: keep-all; }
+.intro-rows li span { color: var(--color-text-secondary); }
+.intro-rows li.now { background: #F8F0DD; border-radius: 4px; }
+.intro-note a { color: inherit; }
 .intro-line b { color: var(--cover); font-weight: 600; flex-shrink: 0; }
 .intro-line span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .intro-line i { font-style: normal; font-weight: 600; color: #2F4B85; flex-shrink: 0; }
@@ -1429,6 +1451,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 
 
 <script src="book-intro.js"></script>
+<script src="book-detail.js"></script>
 <script>
 // ===== 🔥 Firebase 설정 (Firebase 콘솔 > 프로젝트 설정 > 내 앱 에서 복사한 값으로 교체하세요) =====
 const firebaseConfig = {
@@ -1856,30 +1879,64 @@ function setStatsSub(sub){
 }
 // ===== 책 소개 (book-intro.js) =====
 function introOf(book){return typeof BOOK_INTRO!=='undefined'?BOOK_INTRO[book]:null;}
-function introLineHtml(book){
+function introLineHtml(book,chap){
   const x=introOf(book);
-  return x?`<button class="intro-line" data-intro="${book}"><b>${bookFullName(book)}</b><span>${escHtml(x.time)} · ${escHtml(x.place)}</span><i>소개 ›</i></button>`:'';
+  if(!x)return'';
+  const note=chap&&typeof BOOK_NOTES!=='undefined'&&(BOOK_NOTES[book]||[])[chap-1];
+  return `<button class="intro-line" data-intro="${book}" data-intro-chap="${chap||''}"><b>${bookFullName(book)}</b><span>${escHtml(x.time)} · ${escHtml(x.place)}</span><i>소개 ›</i>${note?`<em>${escHtml(note)}</em>`:''}</button>`;
 }
 function introLineFor(passage){
   const ref=parseChapterRef(passage);
-  return ref?introLineHtml(GOODTV_BOOKS[ref.code-1]):'';
+  return ref?introLineHtml(GOODTV_BOOKS[ref.code-1],ref.chapter):'';
 }
-function openIntro(book){
+const INTRO_PLAY='<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#D8232A"/><path d="M11 5.500v9l8-4.500z" fill="#fff"/></svg>';
+// 더 자세한 내용(흐름, 인물, 대표 구절, 장별 요약)은 접어 두고, 누르면 펼침
+function introDetailHtml(book,chap){
+  const x=typeof BOOK_EXTRA!=='undefined'&&BOOK_EXTRA[book],notes=typeof BOOK_NOTES!=='undefined'&&BOOK_NOTES[book];
+  if(!x||!notes)return'';
+  const u=bookUnit(book),now=(p,q)=>chap&&chap>=p&&chap<=q?' class="now"':'';
+  return `<details class="intro-more"><summary>책의 흐름, 인물, 대표 구절</summary>
+      <h3>흐름</h3><ol class="intro-rows">${x.flow.map(([p,q,t])=>`<li${now(p,q)}><span>${p===q?p:p+'–'+q}${u}</span><div>${escHtml(t)}</div></li>`).join('')}</ol>
+      <h3>인물</h3><p>${escHtml(x.people)}</p>
+      <h3>대표 구절</h3><p style="padding-bottom:14px;"><b>${escHtml(x.ref)}</b> ${escHtml(x.key)}</p></details>
+    <details class="intro-more"><summary>장별 요약 (${notes.length}${u})</summary>
+      <ol class="intro-rows">${notes.map((t,i)=>`<li${now(i+1,i+1)}><span>${i+1}${u}</span><div>${escHtml(t)}</div></li>`).join('')}</ol></details>`;
+}
+function openIntro(book,chap){
   const x=introOf(book);
   if(!x)return;
+  const note=chap&&typeof BOOK_NOTES!=='undefined'&&(BOOK_NOTES[book]||[])[chap-1];
+  const videos=typeof BOOK_VIDEOS!=='undefined'&&BOOK_VIDEOS[book]||[];
   document.getElementById('intro-title').textContent=bookFullName(book);
-  document.getElementById('intro-body').innerHTML=`<p class="intro-theme">${escHtml(x.theme)}</p>
+  document.getElementById('intro-body').innerHTML=`${note?`<p class="intro-now"><b>${chap}${bookUnit(book)}</b> ${escHtml(note)}</p>`:''}
+    <p class="intro-theme">${escHtml(x.theme)}</p>
     <p class="intro-about">${escHtml(x.about)}</p>
     <dl class="intro-facts"><dt>누가</dt><dd>${escHtml(x.who)}</dd><dt>언제</dt><dd>${escHtml(x.time)}<br>${escHtml(x.when)}</dd><dt>어디</dt><dd>${escHtml(x.place)}</dd><dt>누구에게</dt><dd>${escHtml(x.to)}</dd></dl>
-    <p class="intro-note">저자와 연대는 전통적인 견해를 따른 대략의 내용이며, 학자마다 다르게 보기도 합니다.</p>`;
+    <div id="intro-player"></div>
+    ${videos.map(([id,label,len])=>`<button class="intro-video" data-video="${id}">${INTRO_PLAY}<span>${label?label+' ':''}개요 영상 보기</span><small>${len}</small></button>`).join('')}
+    ${introDetailHtml(book,chap)}
+    <p class="intro-note">저자와 연대는 전통적인 견해를 따른 대략의 내용이며, 학자마다 다르게 보기도 합니다.<br>장별 요약과 자세한 내용은 <a href="https://tyndaleopenresources.com" target="_blank" rel="noopener">Tyndale Open Study Notes</a>(© Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a>)를 참고해 한국어로 새로 요약했고, 같은 조건으로 공개합니다. 영상은 바이블프로젝트 한국어 유튜브입니다.</p>`;
   document.getElementById('intro-back').classList.add('open');
   document.querySelector('.intro-sheet').scrollTop=0;
   document.getElementById('intro-close').focus({preventScroll:true});
 }
-function closeIntro(){document.getElementById('intro-back').classList.remove('open');}
+function playIntroVideo(id){
+  if(tts.on)ttsPause('멈췄어요. 재생을 누르면 이어서 읽어요.');
+  const box=document.getElementById('intro-player');
+  box.innerHTML=`<div class="intro-player"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="개요 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <a class="intro-yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">영상이 안 나오면 유튜브에서 열기</a>`;
+  box.scrollIntoView({block:'nearest'});
+}
+function closeIntro(){
+  document.getElementById('intro-back').classList.remove('open');
+  const box=document.getElementById('intro-player');
+  if(box)box.innerHTML=''; // 닫으면 영상도 멈춤
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-intro]');
-  if(b)openIntro(b.dataset.intro);
+  const v=e.target.closest('[data-video]');
+  if(b)openIntro(b.dataset.intro,parseInt(b.dataset.introChap,10)||0);
+  else if(v)playIntroVideo(v.dataset.video);
   else if(e.target.id==='intro-back'||e.target.closest('#intro-close'))closeIntro();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeIntro();});
