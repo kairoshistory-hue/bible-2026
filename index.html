@@ -2058,7 +2058,7 @@ function targetTry(i){
     ttsMark();
     if(readerViewMode==='book'){bookAnchor={i,v:t.n,off:0};bookMeasure();}
     else ttsFollow(true);
-    ttsInfo(`${readerItems[i].passage} · ${t.n}절부터 이어 읽어요`);
+    ttsInfo(`${passageLabel(readerItems[i].passage)} · ${t.n}절부터 이어 읽어요`);
     const el=ttsVerseEl(i,t.n);
     if(el)el.classList.add('verse-flash');
   },60);
@@ -2714,6 +2714,13 @@ const bibleCache={};
 
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+// 화면에 보여 줄 장 이름: '슥 11' → '슥 11/14장' (전체 몇 장 가운데 몇 장인지)
+function passageLabel(passage){
+  const ref=parseChapterRef(passage),book=ref&&GOODTV_BOOKS[ref.code-1],total=book&&BOOK_CHAPTERS[book];
+  if(!total)return passage;
+  const h=halfOf(passage);
+  return `${book} ${ref.chapter}/${total}${bookUnit(book)}${h?` (${h})`:''}`;
+}
 function parseChapterRef(passage){
   const m=String(passage||'').trim().match(/^([가-힣]+)\s+(\d+)/);
   if(!m)return null;
@@ -3209,7 +3216,7 @@ function buildBookContent(){
     const n=readerVersionSel.length;
     html+=`<section class="bk-chap" id="bk-chap-${i}" data-i="${i}">
       ${newDay&&it.date?`<p class="cn">${it.isToday?'오늘 · ':''}${escHtml(it.date)}</p>`:''}
-      <div class="bk-chap-head"><h2>${escHtml(it.passage)}</h2>${checkBtnHtml(i)}</div>
+      <div class="bk-chap-head"><h2>${escHtml(passageLabel(it.passage))}</h2>${checkBtnHtml(i)}</div>
       ${introLineFor(it.passage)}
       <div class="bk-verses${n===2?' cols-2':''}${n===3?' cols-3':''}" id="bk-verses-${i}">${bodyHtml(i)}</div>
     </section>`;
@@ -3297,8 +3304,8 @@ function setBookPage(p,animate,keepAnchor){
   range.max=bookTotal;range.value=p+1;
   document.getElementById('bk-prev').disabled=p<=0;
   document.getElementById('bk-next').disabled=p>=bookTotal-1;
-  let info=`${p+1} / ${bookTotal}`;
-  if(cur){const it=readerItems[cur.i];info+=` · ${it.passage}${it.date?' · '+it.date:''}`;}
+  let info=`${p+1} / ${bookTotal}쪽`;
+  if(cur){const it=readerItems[cur.i];info+=` · ${passageLabel(it.passage)}${it.date?' · '+it.date:''}`;}
   else if(bookStarts.length&&p<bookStarts[0].page)info+=p===0?' · 표지':' · 목차';
   document.getElementById('bk-info').textContent=info;
   if(cur&&!readerOpts.bookByGroup)setActiveReaderChip(readerItemGroup[cur.i]||0);
@@ -3340,7 +3347,7 @@ function renderReader(startIdx){
     const dateHtml=it.date?`<span class="reader-item-date${it.isToday?' today':''}${it.sunday?' sunday':''}">${it.isToday?'오늘 · ':''}${escHtml(it.date)}</span>`:'';
     return `<div class="reader-item" id="reader-item-${i}" data-i="${i}">
       <div class="reader-item-header">
-        <span class="reader-item-left"><span class="reader-item-title">${escHtml(it.passage)}</span>${dateHtml}</span>
+        <span class="reader-item-left"><span class="reader-item-title">${escHtml(passageLabel(it.passage))}</span>${dateHtml}</span>
         ${checkBtnHtml(i)}
       </div>
       ${introLineFor(it.passage)}
@@ -3607,7 +3614,7 @@ function ttsSpeak(announce){
     timerSet(0);
     return;
   }
-  ttsInfo(`${readerItems[i].passage} · ${v.n}절`);
+  ttsInfo(`${passageLabel(readerItems[i].passage)} ${v.n}절`);
   const parts=ttsChunks(v.text).map(text=>({text,lang:v.lang}));
   if(announce)parts.unshift({text:ttsTitle(i),lang:'ko'});
   ttsSay(parts,()=>{tts.k++;ttsSpeak(false);});
@@ -3632,7 +3639,7 @@ function ttsOpen(i,n,move){
   };
   const st=readerData[i]||{};
   if(st.data){start(st.data);return;}
-  ttsInfo(`${readerItems[i].passage} 불러오는 중…`);
+  ttsInfo(`${passageLabel(readerItems[i].passage)} 불러오는 중…`);
   if(!st.loading)loadReaderItem(i);
   fetchChapter(readerItems[i].passage).then(start).catch(()=>{if(run===tts.run)ttsPause('본문을 불러오지 못해 멈췄어요.');});
 }
