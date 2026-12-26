@@ -407,7 +407,7 @@ html, body {
 .mstat-empty { font-size: 13px; color: #2C5E45; padding: 6px 0; }
 
 /* 장을 눌렀을 때 나오는 안내 토스트 */
-.chap-toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom)); max-width: 480px; margin: 0 auto; z-index: 95; display: none; padding: 12px 14px; border-radius: 12px; background: #1B2746; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+.chap-toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--safe-bottom)); max-width: 480px; margin: 0 auto; z-index: 1300; display: none; padding: 12px 14px; border-radius: 12px; background: #1B2746; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
 .chap-toast.open { display: block; }
 .chap-toast-msg { font-size: 13px; font-weight: 600; line-height: 1.5; }
 .chap-toast-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -1204,6 +1204,35 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .book-read-btn { display: block; width: 100%; min-height: 42px; margin: 2px 0 12px; border: none; border-radius: 8px; background: var(--cover); color: #fff; font-size: 14px; font-weight: 500; font-family: var(--font-sans); cursor: pointer; }
 .book-read-btn:active { opacity: 0.8; }
 
+/* 책갈피 · 마음에 든 구절 */
+.mark-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.mark-btn { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 6px 10px; border: 1px solid var(--color-border-secondary); border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 13px; color: var(--color-text-primary); text-align: left; cursor: pointer; }
+.mark-btn:active { background: var(--color-background-secondary); }
+.mark-btn svg, .verse-acts svg { flex-shrink: 0; }
+.mark-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mark-btn b { margin-left: auto; font-weight: 600; color: var(--color-text-secondary); flex-shrink: 0; }
+.ic-bm { color: var(--ribbon); }
+.ic-fav { color: #B7791F; }
+@media (pointer: coarse) { #reader-overlay [data-v] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
+#reader-overlay [data-v].has-fav { background: #FBF1D3; }
+#reader-overlay [data-v].has-bm { box-shadow: inset 3px 0 0 var(--ribbon); padding-left: 8px; }
+#reader-overlay [data-v].tts-now { background: #F8F0DD; }
+@keyframes verseFlash { 0%, 55% { background: #F3DFA6; } }
+.verse-flash { animation: verseFlash 2s ease-out; }
+.verse-text { font-size: 16px; line-height: 1.75; color: var(--color-text-primary); margin: 2px 0 14px; max-height: 30vh; overflow-y: auto; }
+.verse-acts { border-top: 1px solid var(--color-border-tertiary); }
+.verse-acts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 2px; border: none; border-bottom: 1px solid var(--color-border-tertiary); background: none; font-family: var(--font-sans); font-size: 15px; color: var(--color-text-primary); text-align: left; cursor: pointer; }
+.verse-acts button:last-child { border-bottom: none; }
+.verse-acts button:active { background: var(--color-background-secondary); }
+.mk { display: flex; align-items: stretch; border-bottom: 1px solid var(--color-border-tertiary); }
+.mk-open { flex: 1; min-width: 0; padding: 11px 4px 11px 2px; border: none; background: none; text-align: left; font-family: var(--font-sans); cursor: pointer; }
+.mk-open b { font-size: 14px; font-weight: 600; color: var(--cover); }
+.mk-open small { font-size: 11px; color: var(--color-text-secondary); margin-left: 6px; }
+.mk-open p { margin-top: 3px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mk-act { flex-shrink: 0; width: 46px; border: none; background: none; font-family: var(--font-sans); font-size: 12px; color: #2F4B85; cursor: pointer; }
+.mk-act.del { color: var(--color-text-secondary); }
+.mk-empty { padding: 26px 8px; text-align: center; font-size: 14px; line-height: 1.7; color: var(--color-text-secondary); word-break: keep-all; }
+
 /* 책 소개 */
 .intro-line { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 38px; padding: 6px 16px; border: none; border-bottom: 1px solid var(--color-border-tertiary); background: #F6F7FB; color: #4A5878; font-size: 12px; line-height: 1.4; text-align: left; font-family: var(--font-sans); cursor: pointer; }
 .intro-line { flex-wrap: wrap; }
@@ -1252,7 +1281,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .tts-bar button:active { opacity: 0.6; }
 .tts-bar .tts-play { width: 42px; height: 42px; border-radius: 50%; background: var(--cover); color: #fff; }
 .tts-bar .tts-skip { width: 34px; height: 42px; }
-.tts-info { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--color-text-secondary); padding: 0 4px; word-break: keep-all; }
+.tts-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.tts-bar .tts-mark { min-height: 26px; padding: 2px 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tts-bar .tts-mark[hidden] { display: none; }
+.tts-info { white-space: pre-line; font-size: 12px; line-height: 1.35; color: var(--color-text-secondary); padding: 0 4px; word-break: keep-all; }
 .tts-rate { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid var(--color-border-secondary); border-radius: 8px; }
 .tts-rate button { width: 34px; height: 38px; font-size: 17px; }
 .tts-rate button:disabled { opacity: 0.3; }
@@ -1329,6 +1361,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
         <div id="today-bible-wrap"></div>
         <div id="today-youtube-wrap"></div>
       </div>
+      <div class="mark-row" id="mark-row"></div>
       <div class="stats-row">
         <div class="stat-card"><div class="stat-num" id="done-count">0</div><div class="stat-label">완료 항목</div></div>
         <div class="stat-card"><div class="stat-num" id="total-count">0</div><div class="stat-label">이번 달 전체</div></div>
@@ -1361,6 +1394,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
     </div>
   </div>
   <p class="app-foot" id="round-subtitle">온누리 공동체 성경읽기표 1독</p>
+</div>
+
+<div class="intro-back" id="verse-back">
+  <div class="intro-sheet" role="dialog" aria-modal="true" aria-labelledby="verse-title">
+    <div class="intro-head"><h2 id="verse-title"></h2><button data-close-sheet aria-label="닫기">✕</button></div>
+    <p class="verse-text" id="verse-text"></p>
+    <div class="verse-acts" id="verse-acts"></div>
+  </div>
+</div>
+
+<div class="intro-back" id="marks-back">
+  <div class="intro-sheet" role="dialog" aria-modal="true" aria-labelledby="marks-title">
+    <div class="intro-head"><h2 id="marks-title">모아 보기</h2><button data-close-sheet aria-label="닫기">✕</button></div>
+    <div class="sub-tabs">
+      <button class="sub-tab-btn" data-marks-tab="b">책갈피</button>
+      <button class="sub-tab-btn" data-marks-tab="f">마음에 든 구절</button>
+    </div>
+    <div id="marks-list"></div>
+  </div>
 </div>
 
 <div class="intro-back" id="intro-back">
@@ -1440,7 +1492,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
     <button class="tts-play" id="tts-play" aria-label="읽어주기 시작"></button>
     <button class="tts-skip" id="tts-prev" aria-label="앞 장 읽기"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h2.500v14H6zM19 5v14L9.500 12z"/></svg></button>
     <button class="tts-skip" id="tts-next" aria-label="다음 장 읽기"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM5 5v14l9.500-7z"/></svg></button>
-    <span class="tts-info" id="tts-info" aria-live="off"></span>
+    <span class="tts-mid">
+      <span class="tts-info" id="tts-info" aria-live="off"></span>
+      <button class="tts-mark" id="tts-mark" hidden>저장·공유 ›</button>
+    </span>
     <span class="tts-rate">
       <button id="tts-slow" aria-label="느리게">−</button>
       <b id="tts-rate-val">1.0배</b>
@@ -1877,6 +1932,233 @@ function setStatsSub(sub){
   document.getElementById('stats-book-pane').style.display=sub==='book'?'block':'none';
   document.getElementById('stats-month-pane').style.display=sub==='month'?'block':'none';
 }
+// ===== 책갈피 · 마음에 든 구절 =====
+// marks['책번호_장_절'] = {b:책갈피 꽂은 때, f:마음에 든 구절로 담은 때, v:번역본 id, x:본문}
+const MARKS_KEY='bible2026_marks',MARKS_OWNER_KEY='bible2026_marks_owner';
+let marks={},marksRef=null,marksTab='b';
+let menuVerse=null;     // 메뉴가 열린 절 {i,n,id,v,x}
+let readerTarget=null;  // 본문을 연 뒤 찾아갈 절 {i,n}
+try{marks=JSON.parse(localStorage.getItem(MARKS_KEY)||'{}')||{};}catch(e){}
+const IC_BM='<svg class="ic-bm" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
+const IC_FAV='<svg class="ic-fav" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 20.500l-1.400-1.300C5.400 14.500 2.500 11.800 2.500 8.500 2.500 5.900 4.500 4 7 4c1.900 0 3.700 1 5 2.600C13.300 5 15.100 4 17 4c2.500 0 4.500 1.900 4.500 4.500 0 3.300-2.900 6-8.100 10.700z"/></svg>';
+const IC_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" fill="#2F4B85" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const IC_SHARE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2F4B85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M5 13v7h14v-7"/></svg>';
+const IC_COPY='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2F4B85" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg>';
+
+function markId(i,n){
+  const ref=readerItems[i]&&parseChapterRef(readerItems[i].passage);
+  return ref?`${ref.code}_${ref.chapter}_${n}`:null;
+}
+function markRef(id){
+  const [c,ch,n]=id.split('_').map(Number);
+  return{book:GOODTV_BOOKS[c-1],chap:ch,n,label:`${TTS_BOOKS[c-1]} ${ch}:${n}`};
+}
+function markList(kind){
+  return Object.keys(marks).filter(id=>marks[id]&&marks[id][kind]&&GOODTV_BOOKS[+id.split('_')[0]-1]).sort((a,b)=>marks[b][kind]-marks[a][kind]);
+}
+function saveMarksLocal(){try{localStorage.setItem(MARKS_KEY,JSON.stringify(marks));}catch(e){}}
+// 한 절씩 따로 저장해, 다른 기기에서 담은 것을 덮어쓰지 않게 함
+function putMark(id,val){
+  if(val&&(val.b||val.f))marks[id]=val;else delete marks[id];
+  saveMarksLocal();
+  if(fbDb&&currentUserKey)fbDb.ref(`users/${currentUserKey}/marks/${id}`).set(marks[id]||null).catch(()=>{});
+  marksChanged();
+}
+function marksChanged(){
+  renderMarkRow();
+  readerItems.forEach((_,i)=>{if(readerData[i]&&readerData[i].data)marksPaint(i);});
+  if(document.getElementById('marks-back').classList.contains('open'))renderMarksList();
+}
+function attachMarksSync(key){
+  if(marksRef)marksRef.off();
+  let owner='';
+  try{owner=localStorage.getItem(MARKS_OWNER_KEY)||'';}catch(e){}
+  // 이름을 등록하기 전에 이 기기에 담아 둔 것만 올림. 다른 이름으로 쓰던 것은 섞지 않음
+  const mine=owner?{}:{...marks};
+  const ref=marksRef=fbDb.ref(`users/${key}/marks`);
+  ref.once('value').then(snap=>{
+    if(marksRef!==ref)return;
+    const remote=snap.val()||{};
+    Object.keys(mine).forEach(id=>{if(!remote[id])ref.child(id).set(mine[id]).catch(()=>{});});
+    try{localStorage.setItem(MARKS_OWNER_KEY,key);}catch(e){}
+    ref.on('value',s2=>{marks=s2.val()||{};saveMarksLocal();marksChanged();});
+  }).catch(()=>{});
+}
+function marksPaint(i){
+  ['reader','bk'].forEach(p=>{
+    const box=document.getElementById(`${p}-verses-${i}`);
+    if(box)box.querySelectorAll('[data-v]').forEach(el=>{
+      const m=marks[markId(i,el.dataset.v)]||{};
+      el.classList.toggle('has-bm',!!m.b);
+      el.classList.toggle('has-fav',!!m.f);
+    });
+  });
+}
+function renderMarkRow(){
+  const row=document.getElementById('mark-row');
+  if(!row)return;
+  const bm=markList('b'),fav=markList('f');
+  row.innerHTML=`<button class="mark-btn" id="mark-go">${IC_BM}<span>${bm.length?`${escHtml(markRef(bm[0]).label)} 이어 읽기`:'책갈피'}</span></button>
+    <button class="mark-btn" id="mark-all">${IC_FAV}<span>${fav.length?'마음에 든 구절':'구절 모아 보기'}</span>${fav.length?`<b>${fav.length}</b>`:''}</button>`;
+  document.getElementById('mark-go').addEventListener('click',()=>{if(bm.length)openMarkVerse(bm[0]);else openMarks('b');});
+  document.getElementById('mark-all').addEventListener('click',()=>openMarks('f'));
+}
+// 책 전체를 열고 그 절로 이동. 재생을 누르면 거기서부터 읽음
+function openMarkVerse(id){
+  const m=markRef(id);
+  closeSheets();
+  readerTarget=null;
+  openBookReader(m.book,m.chap);
+  readerTarget={i:m.chap-1,n:m.n};
+  targetTry(m.chap-1);
+}
+function targetTry(i){
+  const t=readerTarget;
+  if(!t||t.i!==i||!readerData[i]||!readerData[i].data)return;
+  readerTarget=null;
+  const token=readerToken;
+  setTimeout(()=>{
+    if(token!==readerToken||tts.on)return;
+    const list=ttsVerses(i,readerData[i].data),k=list.findIndex(x=>x.n===t.n);
+    if(k<0)return;
+    tts.i=i;tts.list=list;tts.k=k;
+    ttsMark();
+    if(readerViewMode==='book'){bookAnchor={i,v:t.n,off:0};bookMeasure();}
+    else ttsFollow(true);
+    ttsInfo(`${readerItems[i].passage} · ${t.n}절부터 이어 읽어요`);
+    const el=ttsVerseEl(i,t.n);
+    if(el)el.classList.add('verse-flash');
+  },60);
+}
+
+// 절 메뉴
+function openVerseMenu(i,n){
+  const st=readerData[i],id=markId(i,n);
+  if(!st||!st.data||!id)return;
+  const vi=readerVersionSel.find(x=>st.data[x]&&(st.data[x].verses||[]).some(q=>q.n===n));
+  if(vi==null)return;
+  const x=st.data[vi].verses.find(q=>q.n===n).text;
+  menuVerse={i,n,id,v:BIBLE_VERSIONS[vi].id,x:ttsClean(x)};
+  renderVerseMenu();
+  document.getElementById('verse-back').classList.add('open');
+}
+function renderVerseMenu(){
+  const q=menuVerse,m=marks[q.id]||{};
+  document.getElementById('verse-title').textContent=markRef(q.id).label;
+  document.getElementById('verse-text').textContent=q.x;
+  document.getElementById('verse-acts').innerHTML=`
+    <button data-vact="play">${IC_PLAY}여기서부터 듣기</button>
+    <button data-vact="b">${IC_BM}${m.b?'책갈피 빼기':'책갈피 꽂기'}</button>
+    <button data-vact="f">${IC_FAV}${m.f?'마음에 든 구절에서 빼기':'마음에 든 구절에 담기'}</button>
+    <button data-vact="share">${IC_SHARE}카카오톡 등으로 공유하기</button>
+    <button data-vact="copy">${IC_COPY}복사하기</button>`;
+}
+function toggleMark(kind){
+  const q=menuVerse,old=marks[q.id],val={v:q.v,x:q.x,...(old||{})};
+  const on=!val[kind];
+  if(on)val[kind]=Date.now();else delete val[kind];
+  putMark(q.id,val);
+  closeSheets();
+  const what=kind==='b'?'책갈피':'마음에 든 구절';
+  showChapToast(`${markRef(q.id).label} · ${on?(kind==='b'?'책갈피를 꽂았어요':'마음에 든 구절에 담았어요'):`${what}에서 뺐어요`}`,[]);
+}
+function shareText(id,x,v){
+  const ver=BIBLE_VERSIONS.find(b=>b.id===v);
+  return `${x}\n- ${markRef(id).label}${ver?` (${ver.name})`:''}`;
+}
+function copyText(t,msg){
+  const ok=()=>showChapToast(msg,[]),old=()=>{
+    const a=document.createElement('textarea');
+    a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';
+    document.body.appendChild(a);a.select();
+    let done=false;try{done=document.execCommand('copy');}catch(e){}
+    a.remove();
+    if(done)ok();else showChapToast('복사하지 못했어요.',[]);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(old);else old();
+}
+// 휴대폰의 공유 창을 띄움(카카오톡 선택). 공유 창이 없는 컴퓨터에서는 복사
+function shareVerse(id,x,v){
+  const t=shareText(id,x,v),copy=()=>copyText(t,'복사했어요. 카카오톡 대화창에 붙여 넣으세요.');
+  if(!navigator.share){copy();return;}
+  navigator.share({text:t}).catch(e=>{if(!e||e.name!=='AbortError')copy();});
+}
+
+// 모아 보기
+function openMarks(tab){
+  marksTab=tab;
+  renderMarksList();
+  document.getElementById('marks-back').classList.add('open');
+}
+function renderMarksList(){
+  document.querySelectorAll('[data-marks-tab]').forEach(b=>b.classList.toggle('active',b.dataset.marksTab===marksTab));
+  const ids=markList(marksTab);
+  document.getElementById('marks-list').innerHTML=ids.length?ids.map(id=>{
+    const m=marks[id],d=new Date(m[marksTab]);
+    return `<div class="mk"><button class="mk-open" data-mk-open="${escHtml(id)}"><b>${escHtml(markRef(id).label)}</b><small>${d.getMonth()+1}월 ${d.getDate()}일</small><p>${escHtml(m.x)}</p></button>
+      <button class="mk-act" data-mk-share="${escHtml(id)}">공유</button><button class="mk-act del" data-mk-del="${escHtml(id)}">빼기</button></div>`;
+  }).join(''):`<div class="mk-empty">${marksTab==='b'?'아직 책갈피가 없어요.<br>본문에서 절을 길게 누르고 <b>책갈피 꽂기</b>를 누르세요.':'아직 담은 구절이 없어요.<br>본문에서 절을 길게 누르고 <b>마음에 든 구절에 담기</b>를 누르세요.'}</div>`;
+}
+function closeSheets(){['verse-back','marks-back'].forEach(id=>document.getElementById(id).classList.remove('open'));}
+
+document.getElementById('verse-acts').addEventListener('click',e=>{
+  const b=e.target.closest('[data-vact]'),q=menuVerse;
+  if(!b||!q)return;
+  const a=b.dataset.vact;
+  if(a==='b'||a==='f'){toggleMark(a);return;}
+  closeSheets();
+  if(a==='play')ttsBegin(q.i,q.n,false);
+  else if(a==='share')shareVerse(q.id,q.x,q.v);
+  else copyText(shareText(q.id,q.x,q.v),'복사했어요.');
+});
+document.getElementById('marks-back').addEventListener('click',e=>{
+  const g=k=>{const b=e.target.closest(`[data-${k}]`);return b?b.getAttribute(`data-${k}`):null;};
+  let id;
+  if((id=g('marks-tab'))){marksTab=id;renderMarksList();}
+  else if((id=g('mk-open')))openMarkVerse(id);
+  else if((id=g('mk-share'))&&marks[id])shareVerse(id,marks[id].x,marks[id].v);
+  else if((id=g('mk-del'))&&marks[id]){
+    const old={...marks[id]},val={...old};
+    delete val[marksTab];
+    putMark(id,val);
+    showChapToast(`${markRef(id).label} · 뺐어요`,[{label:'되돌리기',run:()=>putMark(id,old)}]);
+  }
+});
+['verse-back','marks-back'].forEach(x=>document.getElementById(x).addEventListener('click',e=>{if(e.target.id===x||e.target.closest('[data-close-sheet]'))closeSheets();}));
+document.getElementById('tts-mark').addEventListener('click',()=>{const v=tts.list[tts.k];if(tts.i>=0&&v)openVerseMenu(tts.i,v.n);});
+
+// 길게 누르기: 안드로이드와 컴퓨터(오른쪽 단추)는 contextmenu, 아이폰은 시간을 재서 처리
+(function(){
+  let timer=null,x0=0,y0=0,fired=0;
+  const pick=t=>{
+    const el=t&&t.closest&&t.closest('[data-v]'),box=el&&el.closest('[data-i]');
+    return box?{i:parseInt(box.dataset.i,10),n:parseInt(el.dataset.v,10)}:null;
+  };
+  const open=q=>{if(Date.now()-fired<1000)return;fired=Date.now();openVerseMenu(q.i,q.n);};
+  ['reader-list','bookflow'].forEach(id=>{
+    const root=document.getElementById(id);
+    root.addEventListener('contextmenu',e=>{
+      const q=pick(e.target);
+      if(!q||String(window.getSelection()||''))return;
+      e.preventDefault();clearTimeout(timer);open(q);
+    });
+    root.addEventListener('touchstart',e=>{
+      clearTimeout(timer);
+      const q=pick(e.target);
+      if(!q||e.touches.length!==1)return;
+      x0=e.touches[0].clientX;y0=e.touches[0].clientY;
+      timer=setTimeout(()=>open(q),550);
+    },{passive:true});
+    root.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-x0)>9||Math.abs(t.clientY-y0)>9)clearTimeout(timer);},{passive:true});
+    ['touchend','touchcancel'].forEach(k=>root.addEventListener(k,e=>{
+      clearTimeout(timer);
+      // 길게 누른 뒤 손을 뗄 때 생기는 누르기가 읽기나 메뉴 닫기로 이어지지 않게 함
+      if(fired&&document.getElementById('verse-back').classList.contains('open')&&e.cancelable)e.preventDefault();
+    }));
+    root.addEventListener('scroll',()=>clearTimeout(timer),{passive:true});
+  });
+})();
+
 // ===== 책 소개 (book-intro.js) =====
 function introOf(book){return typeof BOOK_INTRO!=='undefined'?BOOK_INTRO[book]:null;}
 function introLineHtml(book,chap){
@@ -1939,7 +2221,7 @@ document.addEventListener('click',e=>{
   else if(v)playIntroVideo(v.dataset.video);
   else if(e.target.id==='intro-back'||e.target.closest('#intro-close'))closeIntro();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeIntro();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeIntro();closeSheets();}});
 
 // ===== 성경 한 권 이어 읽기 =====
 function bookUnit(book){return book==='시'?'편':'장';}
@@ -2042,7 +2324,7 @@ function showChapToast(msg,actions){
   el.querySelectorAll('[data-ti]').forEach(b=>b.addEventListener('click',()=>{hideChapToast();actions[+b.dataset.ti].run();}));
   el.classList.add('open');
   clearTimeout(chapToastTimer);
-  chapToastTimer=setTimeout(hideChapToast,7000);
+  chapToastTimer=setTimeout(hideChapToast,actions.length?7000:3000);
 }
 function chapName(book,chap){return `${book} ${chap}${book==='시'?'편':'장'}`;}
 function readAction(book,chap){return{label:'본문 보기',run:()=>openBookReader(book,chap)};}
@@ -2526,6 +2808,7 @@ function openYearReader(){
 }
 
 function closeReader(){
+  readerTarget=null;
   ttsStop();
   readerToken++;
   if(readerObserver){readerObserver.disconnect();readerObserver=null;}
@@ -2655,8 +2938,10 @@ function renderReaderItemBody(i,keepAnchor){
   box.classList.toggle('pending',!st.data&&!st.err);
   setColsClass(box);
   box.innerHTML=bodyHtml(i);
+  marksPaint(i);
   if(fix)list.scrollTop+=itemEl.offsetHeight-h0;
   ttsMark();
+  targetTry(i);
 }
 
 // 상단 번역본 선택 버튼 + (2개 이상일 때) 열 제목
@@ -2863,13 +3148,15 @@ function updateBookItem(i){
   if(!box)return;
   setColsClass(box);
   box.innerHTML=bodyHtml(i);
+  marksPaint(i);
   ttsMark();
   scheduleBookMeasure();
+  targetTry(i);
 }
 function refreshBookBodies(){
   for(let i=bookRange[0];i<bookRange[1];i++){
     const box=document.getElementById(`bk-verses-${i}`);
-    if(box){setColsClass(box);box.innerHTML=bodyHtml(i);}
+    if(box){setColsClass(box);box.innerHTML=bodyHtml(i);marksPaint(i);}
   }
   scheduleBookMeasure();
 }
@@ -2906,12 +3193,18 @@ function bookMeasure(){
       const k=bookStarts.findIndex(s=>s.i===bookAnchor.i);
       const next=bookStarts[k+1];
       const end=next?Math.max(bookStartOf[bookAnchor.i],next.page):bookTotal-1;
-      p=Math.min(bookStartOf[bookAnchor.i]+bookAnchor.off,end);
+      // 절을 기준으로 잡아 둔 때(책갈피, 읽어주기)는 그 절이 있는 쪽으로
+      const vEl=bookAnchor.v&&document.querySelector(`#bk-verses-${bookAnchor.i} [data-v="${bookAnchor.v}"]`);
+      p=vEl?bookPageOf(vEl):Math.min(bookStartOf[bookAnchor.i]+(bookAnchor.off||0),end);
     }
   }
   setBookPage(p,false,true);
 }
 
+function bookPageOf(el){
+  const W=document.getElementById('bk-view').clientWidth||1;
+  return Math.floor((el.getBoundingClientRect().left-document.getElementById('bookflow').getBoundingClientRect().left+4)/W);
+}
 function setBookPage(p,animate,keepAnchor){
   p=Math.max(0,Math.min(bookTotal-1,p));
   bookPage=p;
@@ -3116,6 +3409,7 @@ function ttsVerseEl(i,n){
   return box?box.querySelector(`[data-v="${n}"]`):null;
 }
 function ttsMark(){
+  document.getElementById('tts-mark').hidden=!(tts.i>=0&&tts.list[tts.k]);
   document.querySelectorAll('#reader-overlay .tts-now').forEach(e=>e.classList.remove('tts-now'));
   const v=tts.list[tts.k];
   if(tts.i<0||!v)return;
@@ -3135,8 +3429,8 @@ function ttsFollow(force){
   const el=v&&ttsVerseEl(tts.i,v.n);
   if(!el||ttsVisible(el))return;
   if(readerViewMode==='book'){
-    const W=document.getElementById('bk-view').clientWidth,flow=document.getElementById('bookflow');
-    if(W)setBookPage(Math.floor((el.getBoundingClientRect().left-flow.getBoundingClientRect().left+4)/W),true,false);
+    bookAnchor={i:tts.i,v:v.n,off:0};
+    setBookPage(bookPageOf(el),true,true);
   }else{
     const list=document.getElementById('reader-list');
     list.scrollTop+=el.getBoundingClientRect().top-list.getBoundingClientRect().top-Math.min(110,list.clientHeight/4);
@@ -3168,7 +3462,7 @@ function ttsStop(){
   ttsPause();
   tts.i=-1;tts.k=0;tts.list=[];
   ttsMark();
-  ttsInfo(ttsOk?'절을 누르면 거기부터 읽어요':'이 브라우저는 읽어주기를 지원하지 않아요.');
+  ttsInfo(ttsOk?'톡 누르면 읽기\n꾹 누르면 저장':'이 브라우저는 읽어주기를 지원하지 않아요.');
 }
 // 문장들을 차례로 읽고 끝나면 done 실행
 function ttsSay(parts,done){
@@ -3440,6 +3734,7 @@ function attachUserSync(){
   fbDb.ref(`users/${key}/name`).set(currentUserName).catch(()=>{});
   if(userCheckedRef)userCheckedRef.off();
   if(userRoundsRef)userRoundsRef.off();
+  attachMarksSync(key);
   userCheckedRef=fbDb.ref(`users/${key}/checked`);
   userRoundsRef=fbDb.ref(`users/${key}/rounds`);
   fbDb.ref(`users/${key}`).once('value').then(snap=>{
@@ -3548,6 +3843,7 @@ document.getElementById('switch-user-btn').addEventListener('click',showLoginOve
 
 switchTab('tracker');
 renderMonth();
+renderMarkRow();
 updateTotalPct();
 updateUserBar();
 if(fbDb){
