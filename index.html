@@ -1134,6 +1134,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 /* 탭: 상자 대신 밑줄 */
 .tab-bar { top: var(--header-h); padding: 0 14px; gap: 0; }
 .tab-btn { border: none; border-radius: 0; padding: 12px 4px 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab-btn { white-space: nowrap; padding-left: 0; padding-right: 0; }
+@media (max-width: 370px) { .tab-btn { font-size: 13px; } .tabs, .tab-btn { letter-spacing: -0.3px; } }
 .tab-btn.active { background: none; color: var(--cover); border-bottom-color: var(--cover); font-weight: 600; }
 .sub-tabs { border: none; padding: 3px; border-radius: 8px; }
 .sub-tab-btn { min-height: 34px; border-radius: 6px; }
@@ -1205,12 +1207,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .book-read-btn:active { opacity: 0.8; }
 
 /* 책갈피 · 마음에 든 구절 */
-.mark-row { display: flex; gap: 8px; margin-bottom: 12px; }
-.mark-btn { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 6px 10px; border: 1px solid var(--color-border-secondary); border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 13px; color: var(--color-text-primary); text-align: left; cursor: pointer; }
-.mark-btn:active { background: var(--color-background-secondary); }
-.mark-btn svg, .verse-acts svg { flex-shrink: 0; }
-.mark-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mark-btn b { margin-left: auto; font-weight: 600; color: var(--color-text-secondary); flex-shrink: 0; }
+.verse-acts svg { flex-shrink: 0; }
 .ic-bm { color: var(--ribbon); }
 .ic-fav { color: #B7791F; }
 @media (pointer: coarse) { #reader-overlay [data-v] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
@@ -1310,6 +1307,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
     <button class="tab-btn active" id="tab-tracker" onclick="switchTab('tracker')">읽기 체크</button>
     <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">달성률</button>
     <button class="tab-btn" id="tab-social" onclick="switchTab('social')">함께 읽기</button>
+    <button class="tab-btn" id="tab-marks" onclick="switchTab('marks')">책갈피·구절</button>
   </div>
 
   <div class="view-content">
@@ -1361,7 +1359,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
         <div id="today-bible-wrap"></div>
         <div id="today-youtube-wrap"></div>
       </div>
-      <div class="mark-row" id="mark-row"></div>
       <div class="stats-row">
         <div class="stat-card"><div class="stat-num" id="done-count">0</div><div class="stat-label">완료 항목</div></div>
         <div class="stat-card"><div class="stat-num" id="total-count">0</div><div class="stat-label">이번 달 전체</div></div>
@@ -1381,6 +1378,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
       </div>
     </div>
 
+    <div id="marks-view" style="display:none;">
+      <div class="sub-tabs">
+        <button class="sub-tab-btn" data-marks-tab="b">책갈피</button>
+        <button class="sub-tab-btn" data-marks-tab="f">마음에 든 구절</button>
+      </div>
+      <div id="marks-list"></div>
+    </div>
     <div id="social-view" style="display:none;">
       <div class="social-header">
         <div class="section-title" style="margin-bottom:0;">참여자 진도</div>
@@ -1401,17 +1405,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
     <div class="intro-head"><h2 id="verse-title"></h2><button data-close-sheet aria-label="닫기">✕</button></div>
     <p class="verse-text" id="verse-text"></p>
     <div class="verse-acts" id="verse-acts"></div>
-  </div>
-</div>
-
-<div class="intro-back" id="marks-back">
-  <div class="intro-sheet" role="dialog" aria-modal="true" aria-labelledby="marks-title">
-    <div class="intro-head"><h2 id="marks-title">모아 보기</h2><button data-close-sheet aria-label="닫기">✕</button></div>
-    <div class="sub-tabs">
-      <button class="sub-tab-btn" data-marks-tab="b">책갈피</button>
-      <button class="sub-tab-btn" data-marks-tab="f">마음에 든 구절</button>
-    </div>
-    <div id="marks-list"></div>
   </div>
 </div>
 
@@ -1856,11 +1849,14 @@ function switchTab(tab){
   document.getElementById('tracker-view').style.display=tab==='tracker'?'block':'none';
   document.getElementById('stats-view').style.display=tab==='stats'?'block':'none';
   document.getElementById('social-view').style.display=tab==='social'?'block':'none';
+  document.getElementById('marks-view').style.display=tab==='marks'?'block':'none';
+  document.getElementById('tab-marks').className='tab-btn'+(tab==='marks'?' active':'');
   document.getElementById('tab-tracker').className='tab-btn'+(tab==='tracker'?' active':'');
   document.getElementById('tab-stats').className='tab-btn'+(tab==='stats'?' active':'');
   document.getElementById('tab-social').className='tab-btn'+(tab==='social'?' active':'');
   if(tab==='stats')renderStats();
   if(tab==='social')renderLeaderboard();
+  if(tab==='marks')renderMarksList();
 }
 function renderBookListInto(containerEl,order,type,books,checkedObj,openState,onToggle,onChapTap,withRead){
   let html='';
@@ -1965,9 +1961,8 @@ function putMark(id,val){
   marksChanged();
 }
 function marksChanged(){
-  renderMarkRow();
   readerItems.forEach((_,i)=>{if(readerData[i]&&readerData[i].data)marksPaint(i);});
-  if(document.getElementById('marks-back').classList.contains('open'))renderMarksList();
+  if(curTab==='marks')renderMarksList();
 }
 function attachMarksSync(key){
   if(marksRef)marksRef.off();
@@ -1993,15 +1988,6 @@ function marksPaint(i){
       el.classList.toggle('has-fav',!!m.f);
     });
   });
-}
-function renderMarkRow(){
-  const row=document.getElementById('mark-row');
-  if(!row)return;
-  const bm=markList('b'),fav=markList('f');
-  row.innerHTML=`<button class="mark-btn" id="mark-go">${IC_BM}<span>${bm.length?`${escHtml(markRef(bm[0]).label)} 이어 읽기`:'책갈피'}</span></button>
-    <button class="mark-btn" id="mark-all">${IC_FAV}<span>${fav.length?'마음에 든 구절':'구절 모아 보기'}</span>${fav.length?`<b>${fav.length}</b>`:''}</button>`;
-  document.getElementById('mark-go').addEventListener('click',()=>{if(bm.length)openMarkVerse(bm[0]);else openMarks('b');});
-  document.getElementById('mark-all').addEventListener('click',()=>openMarks('f'));
 }
 // 책 전체를 열고 그 절로 이동. 재생을 누르면 거기서부터 읽음
 function openMarkVerse(id){
@@ -2085,13 +2071,12 @@ function shareVerse(id,x,v){
 }
 
 // 모아 보기
-function openMarks(tab){
-  marksTab=tab;
-  renderMarksList();
-  document.getElementById('marks-back').classList.add('open');
-}
 function renderMarksList(){
-  document.querySelectorAll('[data-marks-tab]').forEach(b=>b.classList.toggle('active',b.dataset.marksTab===marksTab));
+  document.querySelectorAll('[data-marks-tab]').forEach(b=>{
+    const k=b.dataset.marksTab,n=markList(k).length;
+    b.classList.toggle('active',k===marksTab);
+    b.textContent=(k==='b'?'책갈피':'마음에 든 구절')+(n?` ${n}`:'');
+  });
   const ids=markList(marksTab);
   document.getElementById('marks-list').innerHTML=ids.length?ids.map(id=>{
     const m=marks[id],d=new Date(m[marksTab]);
@@ -2099,7 +2084,7 @@ function renderMarksList(){
       <button class="mk-act" data-mk-share="${escHtml(id)}">공유</button><button class="mk-act del" data-mk-del="${escHtml(id)}">빼기</button></div>`;
   }).join(''):`<div class="mk-empty">${marksTab==='b'?'아직 책갈피가 없어요.<br>본문에서 절을 길게 누르고 <b>책갈피 꽂기</b>를 누르세요.':'아직 담은 구절이 없어요.<br>본문에서 절을 길게 누르고 <b>마음에 든 구절에 담기</b>를 누르세요.'}</div>`;
 }
-function closeSheets(){['verse-back','marks-back'].forEach(id=>document.getElementById(id).classList.remove('open'));}
+function closeSheets(){document.getElementById('verse-back').classList.remove('open');}
 
 document.getElementById('verse-acts').addEventListener('click',e=>{
   const b=e.target.closest('[data-vact]'),q=menuVerse;
@@ -2111,7 +2096,7 @@ document.getElementById('verse-acts').addEventListener('click',e=>{
   else if(a==='share')shareVerse(q.id,q.x,q.v);
   else copyText(shareText(q.id,q.x,q.v),'복사했어요.');
 });
-document.getElementById('marks-back').addEventListener('click',e=>{
+document.getElementById('marks-view').addEventListener('click',e=>{
   const g=k=>{const b=e.target.closest(`[data-${k}]`);return b?b.getAttribute(`data-${k}`):null;};
   let id;
   if((id=g('marks-tab'))){marksTab=id;renderMarksList();}
@@ -2124,7 +2109,7 @@ document.getElementById('marks-back').addEventListener('click',e=>{
     showChapToast(`${markRef(id).label} · 뺐어요`,[{label:'되돌리기',run:()=>putMark(id,old)}]);
   }
 });
-['verse-back','marks-back'].forEach(x=>document.getElementById(x).addEventListener('click',e=>{if(e.target.id===x||e.target.closest('[data-close-sheet]'))closeSheets();}));
+document.getElementById('verse-back').addEventListener('click',e=>{if(e.target.id==='verse-back'||e.target.closest('[data-close-sheet]'))closeSheets();});
 document.getElementById('tts-mark').addEventListener('click',()=>{const v=tts.list[tts.k];if(tts.i>=0&&v)openVerseMenu(tts.i,v.n);});
 
 // 길게 누르기: 안드로이드와 컴퓨터(오른쪽 단추)는 contextmenu, 아이폰은 시간을 재서 처리
@@ -3843,7 +3828,6 @@ document.getElementById('switch-user-btn').addEventListener('click',showLoginOve
 
 switchTab('tracker');
 renderMonth();
-renderMarkRow();
 updateTotalPct();
 updateUserBar();
 if(fbDb){
