@@ -1204,6 +1204,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .book-read-btn { display: block; width: 100%; min-height: 42px; margin: 2px 0 12px; border: none; border-radius: 8px; background: var(--cover); color: #fff; font-size: 14px; font-weight: 500; font-family: var(--font-sans); cursor: pointer; }
 .book-read-btn:active { opacity: 0.8; }
 
+/* 책 소개 */
+.intro-line { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 38px; padding: 6px 16px; border: none; border-bottom: 1px solid var(--color-border-tertiary); background: #F6F7FB; color: #4A5878; font-size: 12px; line-height: 1.4; text-align: left; font-family: var(--font-sans); cursor: pointer; }
+.intro-line b { color: var(--cover); font-weight: 600; flex-shrink: 0; }
+.intro-line span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intro-line i { font-style: normal; font-weight: 600; color: #2F4B85; flex-shrink: 0; }
+.bk-chap .intro-line { padding: 6px 10px; margin: 0 0 0.7em; border: none; border-radius: 6px; break-inside: avoid; }
+.chapter-grid .intro-line { padding: 6px 10px; margin: 2px 0 8px; border: none; border-radius: 8px; }
+.intro-back { display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(20,28,50,0.5); align-items: flex-end; justify-content: center; }
+.intro-back.open { display: flex; }
+.intro-sheet { width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; background: #fff; border-radius: 14px 14px 0 0; padding: 14px 18px calc(20px + var(--safe-bottom)); }
+.intro-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.intro-head h2 { font-family: var(--font-serif); font-size: 21px; font-weight: 700; color: var(--cover); }
+.intro-head button { width: 42px; height: 42px; margin-right: -10px; border: none; background: none; font-size: 17px; color: var(--color-text-secondary); cursor: pointer; }
+.intro-theme { font-size: 15px; font-weight: 600; line-height: 1.5; color: #7A5517; margin-bottom: 10px; word-break: keep-all; }
+.intro-about { font-size: 15px; line-height: 1.75; color: var(--color-text-primary); margin-bottom: 14px; word-break: keep-all; }
+.intro-facts { display: grid; grid-template-columns: 64px 1fr; gap: 9px 10px; border-top: 1px solid var(--color-border-tertiary); padding-top: 12px; font-size: 14px; line-height: 1.55; }
+.intro-facts dt { color: var(--color-text-secondary); }
+.intro-facts dd { margin: 0; color: var(--color-text-primary); word-break: keep-all; }
+.intro-note { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--color-text-secondary); }
+
 /* 읽어주기 */
 .tts-bar { display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 56px; padding: 6px 10px calc(6px + var(--safe-bottom)); background: #fff; border-top: 1px solid var(--color-border-secondary); }
 .tts-bar button { border: none; background: none; color: var(--cover); cursor: pointer; font-family: var(--font-sans); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -1321,6 +1341,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
   <p class="app-foot" id="round-subtitle">온누리 공동체 성경읽기표 1독</p>
 </div>
 
+<div class="intro-back" id="intro-back">
+  <div class="intro-sheet" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-head"><h2 id="intro-title"></h2><button id="intro-close" aria-label="닫기">✕</button></div>
+    <div id="intro-body"></div>
+  </div>
+</div>
+
 <div class="chap-toast" id="chap-toast" role="status"></div>
 
 <div class="login-overlay" id="login-overlay">
@@ -1401,6 +1428,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 </div>
 
 
+<script src="book-intro.js"></script>
 <script>
 // ===== 🔥 Firebase 설정 (Firebase 콘솔 > 프로젝트 설정 > 내 앱 에서 복사한 값으로 교체하세요) =====
 const firebaseConfig = {
@@ -1776,7 +1804,7 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
     html+=`<div class="book-item${isOpen?' open':''}" data-book="${name}">
       <div class="book-header"><div class="book-dot ${dotClass}"></div><span class="book-name">${name}</span><div class="book-bar-wrap"><div class="book-bar-fill ${type}-bar" style="width:${pct}%"></div></div><span class="book-pct">${pct}%</span><span class="book-fraction">${planDone}/${planTotal}</span><span class="expand-arrow">▼</span></div>
       <div class="chapter-grid">
-        ${withRead&&isOpen?bookReadBtnHtml(name):''}
+        ${withRead&&isOpen?introLineHtml(name)+bookReadBtnHtml(name):''}
         <div class="chapter-label"><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${type==='ot'?'#E7F1EB':'#E6ECF7'};border:1px solid ${type==='ot'?'#9CC3AE':'#B4C3E0'};margin-right:4px;vertical-align:middle;"></span>완료</span>
           <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ffffff;border:1px solid #D3D8E3;margin-right:4px;vertical-align:middle;"></span>미완료</span>
@@ -1826,6 +1854,36 @@ function setStatsSub(sub){
   document.getElementById('stats-book-pane').style.display=sub==='book'?'block':'none';
   document.getElementById('stats-month-pane').style.display=sub==='month'?'block':'none';
 }
+// ===== 책 소개 (book-intro.js) =====
+function introOf(book){return typeof BOOK_INTRO!=='undefined'?BOOK_INTRO[book]:null;}
+function introLineHtml(book){
+  const x=introOf(book);
+  return x?`<button class="intro-line" data-intro="${book}"><b>${bookFullName(book)}</b><span>${escHtml(x.time)} · ${escHtml(x.place)}</span><i>소개 ›</i></button>`:'';
+}
+function introLineFor(passage){
+  const ref=parseChapterRef(passage);
+  return ref?introLineHtml(GOODTV_BOOKS[ref.code-1]):'';
+}
+function openIntro(book){
+  const x=introOf(book);
+  if(!x)return;
+  document.getElementById('intro-title').textContent=bookFullName(book);
+  document.getElementById('intro-body').innerHTML=`<p class="intro-theme">${escHtml(x.theme)}</p>
+    <p class="intro-about">${escHtml(x.about)}</p>
+    <dl class="intro-facts"><dt>누가</dt><dd>${escHtml(x.who)}</dd><dt>언제</dt><dd>${escHtml(x.time)}<br>${escHtml(x.when)}</dd><dt>어디</dt><dd>${escHtml(x.place)}</dd><dt>누구에게</dt><dd>${escHtml(x.to)}</dd></dl>
+    <p class="intro-note">저자와 연대는 전통적인 견해를 따른 대략의 내용이며, 학자마다 다르게 보기도 합니다.</p>`;
+  document.getElementById('intro-back').classList.add('open');
+  document.querySelector('.intro-sheet').scrollTop=0;
+  document.getElementById('intro-close').focus({preventScroll:true});
+}
+function closeIntro(){document.getElementById('intro-back').classList.remove('open');}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-intro]');
+  if(b)openIntro(b.dataset.intro);
+  else if(e.target.id==='intro-back'||e.target.closest('#intro-close'))closeIntro();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeIntro();});
+
 // ===== 성경 한 권 이어 읽기 =====
 function bookUnit(book){return book==='시'?'편':'장';}
 function bookFullName(book){return TTS_BOOKS[GOODTV_BOOKS.indexOf(book)]||book;}
@@ -2734,6 +2792,7 @@ function buildBookContent(){
     html+=`<section class="bk-chap" id="bk-chap-${i}" data-i="${i}">
       ${newDay&&it.date?`<p class="cn">${it.isToday?'오늘 · ':''}${escHtml(it.date)}</p>`:''}
       <div class="bk-chap-head"><h2>${escHtml(it.passage)}</h2>${checkBtnHtml(i)}</div>
+      ${introLineFor(it.passage)}
       <div class="bk-verses${n===2?' cols-2':''}${n===3?' cols-3':''}" id="bk-verses-${i}">${bodyHtml(i)}</div>
     </section>`;
   });
@@ -2858,6 +2917,7 @@ function renderReader(startIdx){
         <span class="reader-item-left"><span class="reader-item-title">${escHtml(it.passage)}</span>${dateHtml}</span>
         ${checkBtnHtml(i)}
       </div>
+      ${introLineFor(it.passage)}
       <div class="reader-verses pending" id="reader-verses-${i}"><div class="reader-msg">불러오는 중…</div></div>
     </div>`;
   }).join('');
