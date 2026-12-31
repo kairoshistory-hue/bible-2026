@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#22335E">
-<title>2026 성경읽기</title>
+<title>2027 성경읽기</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon-192-v2.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192-v3.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v3.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -71,6 +71,13 @@ html, body {
   white-space: nowrap;
 }
 .header h1 { font-family: var(--font-serif); font-size: 17px; font-weight: 700; letter-spacing: -0.2px; flex-shrink: 0; }
+.year-btn { flex-shrink: 0; min-height: 30px; padding: 3px 9px; border: 1px solid rgba(255,255,255,0.35); border-radius: 7px; background: none; font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: #D5DDED; cursor: pointer; }
+.year-btn:active { background: rgba(255,255,255,0.15); }
+body.y2026 .header { background: #59606F; }
+@media (max-width: 359px) { .header { gap: 6px; padding: 0 10px; } .header h1 { font-size: 16px; } }
+.comm-tag { display: block; font-size: 10.5px; font-weight: 500; color: #7A5517; white-space: nowrap; }
+.pass-note { color: var(--color-text-secondary); font-size: 12px; }
+.ck-book sup { font-size: 9px; margin-left: 1px; color: var(--ribbon); }
 .total-pct-badge { font-size: 12px; font-weight: 500; color: #E8CF97; flex-shrink: 0; }
 .header-org { font-size: 11px; color: #B4C3E0; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 @media (max-width: 459px) { .header-org { display: none; } }
@@ -1228,6 +1235,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .ck-msg div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ck-msg button { min-height: 36px; padding: 5px 11px; border: 1px solid #B4C3E0; border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 12px; color: #2F4B85; cursor: pointer; }
 
+body:not(.y2027) .only-2027 { display: none; }
+
 /* 책갈피 · 마음에 든 구절 */
 .verse-acts svg { flex-shrink: 0; }
 .ic-bm { color: var(--ribbon); }
@@ -1325,8 +1334,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 <body>
 <div id="app">
   <div class="header">
-    <h1>2026 성경읽기</h1>
+    <h1 id="app-title">2027 성경읽기</h1>
     <span class="total-pct-badge" id="total-pct-badge">1독 0%</span>
+    <button class="year-btn" id="year-btn"></button>
     <span class="header-org">온누리 공동체</span>
     <div class="user-bar" id="user-bar">
       <span id="user-name-display"></span>
@@ -1363,6 +1373,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
         <button class="sub-tab-btn" data-stats-sub="month">월별</button>
       </div>
       <div id="stats-book-pane">
+        <div class="sub-hint only-2027">2027년에는 마태복음~로마서를 두 번, 시편을 두세 번 읽습니다. 읽을 때마다 더해서 셉니다.</div>
         <div class="section-title">구약</div>
         <div id="ot-books"></div>
         <div class="section-title" style="margin-top:8px;">신약</div>
@@ -1378,7 +1389,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
         <button class="sub-tab-btn" data-tracker-sub="book">성경별</button>
       </div>
       <div id="tracker-book-pane" style="display:none;">
-        <div class="sub-hint">성경을 누르면 이어 읽거나 장별로 체크할 수 있어요.</div>
+        <div class="sub-hint">성경을 누르면 이어 읽거나 장별로 체크할 수 있어요.<span class="only-2027"> 책 이름 옆 작은 숫자 2, 3은 두 번째, 세 번째 읽는 중이라는 뜻입니다.</span></div>
         <div class="ck-cols">
           <section><h3>구약</h3><div class="ck-grid" id="check-ot-books"></div></section>
           <section><h3>신약</h3><div class="ck-grid" id="check-nt-books"></div></section>
@@ -1418,7 +1429,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
     </div>
     <div id="social-view" style="display:none;">
       <div class="social-header">
-        <div class="section-title" style="margin-bottom:0;">참여자 진도</div>
+        <div class="section-title" style="margin-bottom:0;" id="social-title">참여자 진도</div>
         <button class="admin-toggle-btn" id="admin-toggle-btn">🔧 관리자</button>
       </div>
       <div class="admin-login-row" id="admin-login-row" style="display:none;">
@@ -1617,11 +1628,52 @@ const RAW={
   12:[{d:1,w:"화",r:"단 1-3, 빌 2"},{d:2,w:"수",r:"단 4-6, 빌 3"},{d:3,w:"목",r:"단 7-9, 빌 4"},{d:4,w:"금",r:"단 10-12, 눅 1"},{d:5,w:"토",r:"호 1, 시 67"},{d:6,w:"일",r:"시 71, 시 80"},{d:7,w:"월",r:"호 2-4, 눅 3"},{d:8,w:"화",r:"호 5-8, 눅 4"},{d:9,w:"수",r:"호 9-11, 눅 5"},{d:10,w:"목",r:"호 12-14, 눅 6"},{d:11,w:"금",r:"욜 1-2, 눅 7"},{d:12,w:"토",r:"욜 3, 시 96"},{d:13,w:"일",r:"시 102, 시 143"},{d:14,w:"월",r:"암 1-3, 눅 9"},{d:15,w:"화",r:"암 4-6, 눅 10"},{d:16,w:"수",r:"암 7-9, 눅 11"},{d:17,w:"목",r:"옵 1, 욘 1, 눅 12"},{d:18,w:"금",r:"욘 2-4, 눅 13"},{d:19,w:"토",r:"미 1, 시 45"},{d:20,w:"일",r:"시 110, 시 132"},{d:21,w:"월",r:"미 2-4, 눅 15"},{d:22,w:"화",r:"미 5-7, 눅 16"},{d:23,w:"수",r:"나 1-3, 눅 17"},{d:24,w:"목",r:"합 1-3, 눅 18"},{d:25,w:"금",r:"습 1-2, 눅 19"},{d:26,w:"토",r:"습 3, 시 103"},{d:27,w:"일",r:"시 139, 시 145"},{d:28,w:"월",r:"학 1-2, 눅 21"},{d:29,w:"화",r:"슥 1-8, 눅 22"},{d:30,w:"수",r:"슥 9-14, 눅 23"},{d:31,w:"목",r:"말 1-4, 눅 24"}]
 };
 
-const KEY='bible2026_v9';
+// 2027년 읽기표. 토요일 본문은 주일공동체 성경읽기이며, 신약(마~롬)은 두 번, 시편은 두세 번 나옴
+const RAW27={
+  1:[{d:1,w:"금",r:"창 1-2, 마 1-2, 시 1"},{d:2,w:"토",r:"창 3-4, 마 3, 시 2"},{d:3,w:"일",r:"창 5-6, 마 4-5, 시 3"},{d:4,w:"월",r:"창 7-8, 마 6, 시 4"},{d:5,w:"화",r:"창 9-10, 마 7, 시 5"},{d:6,w:"수",r:"창 11-13, 마 8, 시 6"},{d:7,w:"목",r:"창 14-16, 마 9, 시 7"},{d:8,w:"금",r:"창 17-18, 마 10, 시 8"},{d:9,w:"토",r:"창 19-20, 마 11, 시 9"},{d:10,w:"일",r:"창 21-22, 마 12, 시 10"},{d:11,w:"월",r:"창 23, 마 13-14, 시 11"},{d:12,w:"화",r:"창 24, 마 15, 시 12"},{d:13,w:"수",r:"창 25-26, 마 16, 시 13"},{d:14,w:"목",r:"창 27-28, 마 17, 시 14"},{d:15,w:"금",r:"창 29-30, 마 18, 시 15"},{d:16,w:"토",r:"창 31-32, 마 19, 시 16"},{d:17,w:"일",r:"창 33-35, 마 20, 시 17"},{d:18,w:"월",r:"창 36, 마 21, 시 18"},{d:19,w:"화",r:"창 37-38, 마 22, 시 19"},{d:20,w:"수",r:"창 39-40, 마 23, 시 20"},{d:21,w:"목",r:"창 41, 마 24, 시 21"},{d:22,w:"금",r:"창 42, 마 25, 시 22"},{d:23,w:"토",r:"창 43, 마 26, 시 23"},{d:24,w:"일",r:"창 44, 마 27, 시 24"},{d:25,w:"월",r:"창 45-46, 마 28, 시 25"},{d:26,w:"화",r:"창 47-48, 막 1, 시 26"},{d:27,w:"수",r:"창 49-50, 막 2, 시 27"},{d:28,w:"목",r:"출 1-3, 막 3, 시 28"},{d:29,w:"금",r:"출 4-5, 막 4, 시 29"},{d:30,w:"토",r:"출 6-7, 막 5, 시 30"},{d:31,w:"일",r:"출 8, 막 6, 시 31"}],
+  2:[{d:1,w:"월",r:"출 9-10, 막 7, 시 32"},{d:2,w:"화",r:"출 11-12, 막 8, 시 33"},{d:3,w:"수",r:"출 13, 막 9, 시 34"},{d:4,w:"목",r:"출 14, 막 10, 시 35"},{d:5,w:"금",r:"출 15-16, 막 11, 시 36"},{d:6,w:"토",r:"출 17-18, 막 12, 시 37"},{d:7,w:"일",r:"출 19-20, 막 13, 시 38"},{d:8,w:"월",r:"출 21, 막 14, 시 39"},{d:9,w:"화",r:"출 22-23, 막 15, 시 40"},{d:10,w:"수",r:"출 24-25, 막 16, 시 41"},{d:11,w:"목",r:"출 26-27, 눅 1, 시 42"},{d:12,w:"금",r:"출 28, 눅 2, 시 43"},{d:13,w:"토",r:"출 29, 눅 3, 시 44"},{d:14,w:"일",r:"출 30-31, 눅 4, 시 45"},{d:15,w:"월",r:"출 32, 눅 5, 시 46"},{d:16,w:"화",r:"출 33-34, 눅 6, 시 47"},{d:17,w:"수",r:"출 35, 눅 7, 시 48"},{d:18,w:"목",r:"출 36-37, 눅 8, 시 49"},{d:19,w:"금",r:"출 38, 눅 9, 시 50"},{d:20,w:"토",r:"출 39-40, 눅 10, 시 51"},{d:21,w:"일",r:"레 1-3, 눅 11, 시 52"},{d:22,w:"월",r:"레 4-5, 눅 12, 시 53"},{d:23,w:"화",r:"레 6-7, 눅 13, 시 54"},{d:24,w:"수",r:"레 8-9, 눅 14, 시 55"},{d:25,w:"목",r:"레 10-11, 눅 15, 시 56"},{d:26,w:"금",r:"레 12-13, 눅 16, 시 57"},{d:27,w:"토",r:"레 14, 눅 17, 시 58"},{d:28,w:"일",r:"레 15-16, 눅 18, 시 59"}],
+  3:[{d:1,w:"월",r:"레 17-18, 눅 19, 시 60"},{d:2,w:"화",r:"레 19-20, 눅 20, 시 61"},{d:3,w:"수",r:"레 21-22, 눅 21, 시 62"},{d:4,w:"목",r:"레 23, 눅 22, 시 63"},{d:5,w:"금",r:"레 24, 눅 23, 시 64"},{d:6,w:"토",r:"레 25, 눅 24, 시 65"},{d:7,w:"일",r:"레 26, 요 1, 시 66"},{d:8,w:"월",r:"레 27, 요 2-3, 시 67"},{d:9,w:"화",r:"민 1, 요 4, 시 68"},{d:10,w:"수",r:"민 2, 요 5, 시 69"},{d:11,w:"목",r:"민 3, 요 6, 시 70"},{d:12,w:"금",r:"민 4, 요 7, 시 71"},{d:13,w:"토",r:"민 5-6, 요 8, 시 72"},{d:14,w:"일",r:"민 7, 요 9, 시 73"},{d:15,w:"월",r:"민 8-9, 요 10, 시 74"},{d:16,w:"화",r:"민 10-11, 요 11, 시 75"},{d:17,w:"수",r:"민 12-13, 요 12, 시 76"},{d:18,w:"목",r:"민 14, 요 13, 시 77"},{d:19,w:"금",r:"민 15, 요 14, 시 78"},{d:20,w:"토",r:"민 16-17, 요 15, 시 79"},{d:21,w:"일",r:"민 18-19, 요 16, 시 80"},{d:22,w:"월",r:"민 20-21, 요 17, 시 81"},{d:23,w:"화",r:"민 22-23, 요 18, 시 82"},{d:24,w:"수",r:"민 24-25, 요 19, 시 83"},{d:25,w:"목",r:"민 26-27, 요 20, 시 84"},{d:26,w:"금",r:"민 28-29, 요 21, 시 85"},{d:27,w:"토",r:"민 30, 행 1, 시 86"},{d:28,w:"일",r:"민 31-32, 행 2-3, 시 87"},{d:29,w:"월",r:"민 33, 행 4, 시 88"},{d:30,w:"화",r:"민 34, 행 5, 시 89"},{d:31,w:"수",r:"민 35, 행 6-7, 시 90"}],
+  4:[{d:1,w:"목",r:"민 36, 행 8-9, 시 91"},{d:2,w:"금",r:"신 1, 행 10, 시 92"},{d:3,w:"토",r:"신 2, 행 11, 시 93"},{d:4,w:"일",r:"신 3, 행 12-13, 시 94"},{d:5,w:"월",r:"신 4, 행 14, 시 95"},{d:6,w:"화",r:"신 5-6, 행 15, 시 96"},{d:7,w:"수",r:"신 7, 행 16, 시 97"},{d:8,w:"목",r:"신 8-9, 행 17, 시 98"},{d:9,w:"금",r:"신 10-11, 행 18, 시 99"},{d:10,w:"토",r:"신 12, 행 19, 시 100"},{d:11,w:"일",r:"신 13-14, 행 20, 시 101"},{d:12,w:"월",r:"신 15, 행 21, 시 102"},{d:13,w:"화",r:"신 16, 행 22, 시 103"},{d:14,w:"수",r:"신 17-18, 행 23, 시 104"},{d:15,w:"목",r:"신 19-20, 행 24, 시 105"},{d:16,w:"금",r:"신 21, 행 25, 시 106"},{d:17,w:"토",r:"신 22, 행 26, 시 107"},{d:18,w:"일",r:"신 23-24, 행 27, 시 108"},{d:19,w:"월",r:"신 25-26, 행 28, 시 109"},{d:20,w:"화",r:"신 27, 롬 1-2, 시 110"},{d:21,w:"수",r:"신 28, 시 111"},{d:22,w:"목",r:"신 29-30, 롬 3, 시 112"},{d:23,w:"금",r:"신 31, 롬 4-5, 시 113"},{d:24,w:"토",r:"신 32, 롬 6, 시 114"},{d:25,w:"일",r:"신 33-34, 롬 7, 시 115"},{d:26,w:"월",r:"수 1-2, 롬 8, 시 116"},{d:27,w:"화",r:"수 3-5, 롬 9, 시 117"},{d:28,w:"수",r:"수 6-7, 롬 10, 시 118"},{d:29,w:"목",r:"시 119"},{d:30,w:"금",r:"수 8-9, 롬 11, 시 120"}],
+  5:[{d:1,w:"토",r:"수 10-11, 롬 12, 시 121"},{d:2,w:"일",r:"수 12-14, 롬 13, 시 122"},{d:3,w:"월",r:"수 15-17, 롬 14, 시 123"},{d:4,w:"화",r:"수 18-20, 롬 15, 시 124"},{d:5,w:"수",r:"수 21-22, 롬 16, 시 125"},{d:6,w:"목",r:"수 23-24, 고전 1, 시 126"},{d:7,w:"금",r:"삿 1-2, 고전 2, 시 127"},{d:8,w:"토",r:"삿 3-5, 고전 3, 시 128"},{d:9,w:"일",r:"삿 6-7, 고전 4, 시 129"},{d:10,w:"월",r:"삿 8-9, 고전 5, 시 130"},{d:11,w:"화",r:"삿 10-12, 고전 6, 시 131"},{d:12,w:"수",r:"삿 13-14, 고전 7, 시 132"},{d:13,w:"목",r:"삿 15-17, 고전 8, 시 133"},{d:14,w:"금",r:"삿 18-19, 고전 9, 시 134"},{d:15,w:"토",r:"삿 20-21, 고전 10, 시 135"},{d:16,w:"일",r:"룻 1-2, 고전 11, 시 136"},{d:17,w:"월",r:"룻 3-4, 고전 12, 시 137"},{d:18,w:"화",r:"삼상 1-3, 고전 13, 시 138"},{d:19,w:"수",r:"삼상 4-5, 고전 14, 시 139"},{d:20,w:"목",r:"삼상 6-7, 고전 15, 시 140"},{d:21,w:"금",r:"삼상 8-10, 고전 16, 시 141"},{d:22,w:"토",r:"삼상 11-13, 고후 1, 시 142"},{d:23,w:"일",r:"삼상 14, 고후 2, 시 143"},{d:24,w:"월",r:"삼상 15-16, 고후 3, 시 144"},{d:25,w:"화",r:"삼상 17-18, 고후 4, 시 145"},{d:26,w:"수",r:"삼상 19-20, 고후 5, 시 146"},{d:27,w:"목",r:"삼상 21-23, 고후 6, 시 147"},{d:28,w:"금",r:"삼상 24-25, 고후 7, 시 148"},{d:29,w:"토",r:"삼상 26-29, 고후 8, 시 149"},{d:30,w:"일",r:"삼상 30-31, 고후 9-11, 시 150"},{d:31,w:"월",r:"삼하 1-2, 고후 12, 시 1"}],
+  6:[{d:1,w:"화",r:"삼하 3-5, 고후 13, 시 2"},{d:2,w:"수",r:"삼하 6-9, 갈 1, 시 3"},{d:3,w:"목",r:"삼하 10-12, 갈 2, 시 4"},{d:4,w:"금",r:"삼하 13-14, 갈 3, 시 5"},{d:5,w:"토",r:"삼하 15-16, 갈 4, 시 6"},{d:6,w:"일",r:"삼하 17-18, 갈 5, 시 7"},{d:7,w:"월",r:"삼하 19-20, 갈 6, 시 8"},{d:8,w:"화",r:"삼하 21-22, 엡 1, 시 9"},{d:9,w:"수",r:"삼하 23-24, 엡 2, 시 10"},{d:10,w:"목",r:"열상 1, 엡 3-4, 시 11"},{d:11,w:"금",r:"열상 2, 엡 5-6, 시 12"},{d:12,w:"토",r:"열상 3-5, 빌 1, 시 13"},{d:13,w:"일",r:"열상 6-7, 빌 2, 시 14"},{d:14,w:"월",r:"열상 8, 빌 3, 시 15"},{d:15,w:"화",r:"열상 9-10, 빌 4, 시 16"},{d:16,w:"수",r:"열상 11-12, 골 1, 시 17"},{d:17,w:"목",r:"열상 13, 골 2, 시 18"},{d:18,w:"금",r:"열상 14-15, 골 3, 시 19"},{d:19,w:"토",r:"열상 16-17, 골 4, 시 20"},{d:20,w:"일",r:"열상 18-19, 살전 1, 시 21"},{d:21,w:"월",r:"열상 20, 살전 2, 시 22"},{d:22,w:"화",r:"열상 21-22, 살전 3, 시 23"},{d:23,w:"수",r:"열하 1-3, 살전 4, 시 24"},{d:24,w:"목",r:"열하 4-5, 살전 5, 시 25"},{d:25,w:"금",r:"열하 6-8, 살후 1, 시 26"},{d:26,w:"토",r:"열하 9-10, 살후 2, 시 27"},{d:27,w:"일",r:"열하 11-13, 살후 3, 시 28"},{d:28,w:"월",r:"열하 14-16, 딤전 1, 시 29"},{d:29,w:"화",r:"열하 17-18, 딤전 2, 시 30"},{d:30,w:"수",r:"열하 19-20, 딤전 3-4, 시 31"}],
+  7:[{d:1,w:"목",r:"열하 21-22, 딤전 5, 시 32"},{d:2,w:"금",r:"열하 23-24, 딤전 6, 시 33"},{d:3,w:"토",r:"열하 25, 딤후 1, 시 34"},{d:4,w:"일",r:"대상 1-2, 딤후 2-3, 시 35"},{d:5,w:"월",r:"대상 3-5, 딤후 4, 시 36"},{d:6,w:"화",r:"대상 6, 딛 1, 시 37"},{d:7,w:"수",r:"대상 7-8, 딛 2, 시 38"},{d:8,w:"목",r:"대상 9-11, 딛 3, 시 39"},{d:9,w:"금",r:"대상 12-14, 몬 1, 시 40"},{d:10,w:"토",r:"대상 15-17, 히 1, 시 41"},{d:11,w:"일",r:"대상 18-21, 히 2, 시 42"},{d:12,w:"월",r:"대상 22-25, 히 3, 시 43"},{d:13,w:"화",r:"대상 26-27, 히 4, 시 44"},{d:14,w:"수",r:"대상 28-29, 히 5, 시 45"},{d:15,w:"목",r:"대하 1-4, 히 6, 시 46"},{d:16,w:"금",r:"대하 5-6, 히 7, 시 47"},{d:17,w:"토",r:"대하 7-9, 히 8, 시 48"},{d:18,w:"일",r:"대하 10-12, 히 9, 시 49"},{d:19,w:"월",r:"대하 13-15, 히 10, 시 50"},{d:20,w:"화",r:"대하 16-17, 히 11, 시 51"},{d:21,w:"수",r:"대하 18-19, 히 12-13, 시 52"},{d:22,w:"목",r:"대하 20-22, 약 1, 시 53"},{d:23,w:"금",r:"대하 23-25, 약 2, 시 54"},{d:24,w:"토",r:"대하 26-28, 약 3, 시 55"},{d:25,w:"일",r:"대하 29-30, 약 4, 시 56"},{d:26,w:"월",r:"대하 31-32, 약 5, 시 57"},{d:27,w:"화",r:"대하 33-34, 벧전 1, 시 58"},{d:28,w:"수",r:"대하 35-36, 벧전 2, 시 59"},{d:29,w:"목",r:"스 1-3, 벧전 3, 시 60"},{d:30,w:"금",r:"스 4-6, 벧전 4, 시 61"},{d:31,w:"토",r:"스 7-8, 벧전 5, 시 62"}],
+  8:[{d:1,w:"일",r:"스 9-10, 벧후 1, 시 63"},{d:2,w:"월",r:"느 1-3, 벧후 2, 시 64"},{d:3,w:"화",r:"느 4-6, 벧후 3, 시 65"},{d:4,w:"수",r:"느 7-8, 요일 1, 시 66"},{d:5,w:"목",r:"느 9-10, 요일 2, 시 67"},{d:6,w:"금",r:"느 11, 요일 3-4, 시 68"},{d:7,w:"토",r:"느 12, 요일 5, 시 69"},{d:8,w:"일",r:"느 13, 요이 1, 시 70"},{d:9,w:"월",r:"에 1-4, 요삼 1, 시 71"},{d:10,w:"화",r:"에 5-8, 유 1, 시 72"},{d:11,w:"수",r:"에 9-10, 계 1, 시 73"},{d:12,w:"목",r:"욥 1-4, 계 2, 시 74"},{d:13,w:"금",r:"욥 5-8, 계 3, 시 75"},{d:14,w:"토",r:"욥 9-10, 계 4, 시 76"},{d:15,w:"일",r:"욥 11-13, 계 5, 시 77"},{d:16,w:"월",r:"욥 14-15, 계 6, 시 78"},{d:17,w:"화",r:"욥 16-19, 계 7, 시 79"},{d:18,w:"수",r:"욥 20-21, 계 8, 시 80"},{d:19,w:"목",r:"욥 22-24, 계 9, 시 81"},{d:20,w:"금",r:"욥 25-28, 계 10-12, 시 82"},{d:21,w:"토",r:"욥 29-30, 계 13, 시 83"},{d:22,w:"일",r:"욥 31-33, 계 14, 시 84"},{d:23,w:"월",r:"욥 34-37, 계 15, 시 85"},{d:24,w:"화",r:"욥 38-40, 계 16, 시 86"},{d:25,w:"수",r:"욥 41-42, 계 17, 시 87"},{d:26,w:"목",r:"잠 1-5, 계 18, 시 88"},{d:27,w:"금",r:"잠 6-9, 계 19, 시 89"},{d:28,w:"토",r:"잠 10-13, 계 20, 시 90"},{d:29,w:"일",r:"잠 14-16, 계 21-22, 시 91"},{d:30,w:"월",r:"잠 17-21, 마 1, 시 92"},{d:31,w:"화",r:"잠 22-24, 마 2, 시 93"}],
+  9:[{d:1,w:"수",r:"잠 25-27, 마 3, 시 94"},{d:2,w:"목",r:"잠 28-30, 마 4, 시 95"},{d:3,w:"금",r:"잠 31, 마 5, 시 96"},{d:4,w:"토",r:"전 1-4, 마 6, 시 97"},{d:5,w:"일",r:"전 5-8, 마 7, 시 98"},{d:6,w:"월",r:"전 9-12, 마 8, 시 99"},{d:7,w:"화",r:"아 1-5, 마 9, 시 100"},{d:8,w:"수",r:"아 6-8, 마 10, 시 101"},{d:9,w:"목",r:"사 1-3, 마 11, 시 102"},{d:10,w:"금",r:"사 4-7, 마 12, 시 103"},{d:11,w:"토",r:"사 8-10, 마 13, 시 104"},{d:12,w:"일",r:"사 11-14, 마 14, 시 105"},{d:13,w:"월",r:"사 15-19, 마 15, 시 106"},{d:14,w:"화",r:"사 20-23, 마 16, 시 107"},{d:15,w:"수",r:"사 24-26, 마 17, 시 108"},{d:16,w:"목",r:"사 27-28, 마 18, 시 109"},{d:17,w:"금",r:"사 29-30, 마 19, 시 110"},{d:18,w:"토",r:"사 31-33, 마 20, 시 111"},{d:19,w:"일",r:"사 34-36, 마 21, 시 112"},{d:20,w:"월",r:"사 37-39, 마 22, 시 113"},{d:21,w:"화",r:"사 40-41, 마 23, 시 114"},{d:22,w:"수",r:"사 42-43, 마 24, 시 115"},{d:23,w:"목",r:"사 44-45, 마 25, 시 116"},{d:24,w:"금",r:"사 46-48, 마 26, 시 117"},{d:25,w:"토",r:"사 49-51, 마 27, 시 118"},{d:26,w:"일",r:"시 119"},{d:27,w:"월",r:"사 52-55, 마 28, 시 120"},{d:28,w:"화",r:"사 56-58, 막 1-2, 시 121"},{d:29,w:"수",r:"사 59-61, 막 3, 시 122"},{d:30,w:"목",r:"사 62-64, 막 4, 시 123"}],
+  10:[{d:1,w:"금",r:"사 65, 막 5, 시 124"},{d:2,w:"토",r:"사 66, 막 6, 시 125"},{d:3,w:"일",r:"렘 1-2, 막 7, 시 126"},{d:4,w:"월",r:"렘 3, 막 8, 시 127"},{d:5,w:"화",r:"렘 4-5, 막 9, 시 128"},{d:6,w:"수",r:"렘 6-7, 막 10, 시 129"},{d:7,w:"목",r:"렘 8-9, 막 11, 시 130"},{d:8,w:"금",r:"렘 10-12, 막 12, 시 131"},{d:9,w:"토",r:"렘 13-15, 막 13, 시 132"},{d:10,w:"일",r:"렘 16-17, 막 14, 시 133"},{d:11,w:"월",r:"렘 18-20, 막 15, 시 134"},{d:12,w:"화",r:"렘 21-22, 막 16, 시 135"},{d:13,w:"수",r:"렘 23, 눅 1, 시 136"},{d:14,w:"목",r:"렘 24-25, 눅 2, 시 137"},{d:15,w:"금",r:"렘 26-28, 눅 3, 시 138"},{d:16,w:"토",r:"렘 29, 눅 4, 시 139"},{d:17,w:"일",r:"렘 30, 눅 5, 시 140"},{d:18,w:"월",r:"렘 31, 눅 6, 시 141"},{d:19,w:"화",r:"렘 32-33, 눅 7, 시 142"},{d:20,w:"수",r:"렘 34-35, 눅 8, 시 143"},{d:21,w:"목",r:"렘 36-37, 눅 9, 시 144"},{d:22,w:"금",r:"렘 38-40, 눅 10, 시 145"},{d:23,w:"토",r:"렘 41-43, 눅 11, 시 146"},{d:24,w:"일",r:"렘 44-45, 눅 12, 시 147"},{d:25,w:"월",r:"렘 46-47, 눅 13, 시 148"},{d:26,w:"화",r:"렘 48, 눅 14-15, 시 149"},{d:27,w:"수",r:"렘 49, 눅 16, 시 150"},{d:28,w:"목",r:"렘 50, 눅 17, 시 1"},{d:29,w:"금",r:"렘 51, 눅 18, 시 2"},{d:30,w:"토",r:"렘 52, 눅 19, 시 3"},{d:31,w:"일",r:"애 1, 눅 20-21, 시 4"}],
+  11:[{d:1,w:"월",r:"애 2-3, 눅 22, 시 5"},{d:2,w:"화",r:"애 4-5, 눅 23, 시 6"},{d:3,w:"수",r:"겔 1-3, 눅 24, 시 7"},{d:4,w:"목",r:"겔 4-6, 요 1, 시 8"},{d:5,w:"금",r:"겔 7-9, 요 2, 시 9"},{d:6,w:"토",r:"겔 10-11, 요 3, 시 10"},{d:7,w:"일",r:"겔 12, 요 4, 시 11"},{d:8,w:"월",r:"겔 13, 요 5, 시 12"},{d:9,w:"화",r:"겔 14-15, 요 6, 시 13"},{d:10,w:"수",r:"겔 16, 요 7, 시 14"},{d:11,w:"목",r:"겔 17-18, 요 8, 시 15"},{d:12,w:"금",r:"겔 19-20, 요 9, 시 16"},{d:13,w:"토",r:"겔 21-22, 요 10, 시 17"},{d:14,w:"일",r:"겔 23, 요 11, 시 18"},{d:15,w:"월",r:"겔 24-26, 요 12, 시 19"},{d:16,w:"화",r:"겔 27, 요 13, 시 20"},{d:17,w:"수",r:"겔 28-29, 요 14, 시 21"},{d:18,w:"목",r:"겔 30-31, 요 15, 시 22"},{d:19,w:"금",r:"겔 32-33, 요 16, 시 23"},{d:20,w:"토",r:"겔 34-35, 요 17, 시 24"},{d:21,w:"일",r:"겔 36, 요 18-19, 시 25"},{d:22,w:"월",r:"겔 37, 요 20-21, 시 26"},{d:23,w:"화",r:"겔 38-39, 행 1, 시 27"},{d:24,w:"수",r:"겔 40, 행 2, 시 28"},{d:25,w:"목",r:"겔 41-43, 행 3-4, 시 29"},{d:26,w:"금",r:"겔 44-45, 행 5, 시 30"},{d:27,w:"토",r:"겔 46-47, 행 6, 시 31"},{d:28,w:"일",r:"겔 48, 행 7, 시 32"},{d:29,w:"월",r:"단 1, 행 8, 시 33"},{d:30,w:"화",r:"단 2, 행 9-10, 시 34"}],
+  12:[{d:1,w:"수",r:"단 3, 행 11, 시 35"},{d:2,w:"목",r:"단 4, 행 12, 시 36"},{d:3,w:"금",r:"단 5-6, 행 13-14, 시 37"},{d:4,w:"토",r:"단 7, 행 15, 시 38"},{d:5,w:"일",r:"단 8-9, 행 16, 시 39"},{d:6,w:"월",r:"단 10, 행 17, 시 40"},{d:7,w:"화",r:"단 11, 행 18, 시 41"},{d:8,w:"수",r:"단 12, 행 19, 시 42"},{d:9,w:"목",r:"호 1-4, 행 20-21, 시 43"},{d:10,w:"금",r:"호 5-9, 행 22, 시 44"},{d:11,w:"토",r:"호 10-11, 행 23, 시 45"},{d:12,w:"일",r:"호 12-14, 행 24, 시 46"},{d:13,w:"월",r:"욜 1-3, 행 25-26, 시 47"},{d:14,w:"화",r:"암 1-3, 행 27, 시 48"},{d:15,w:"수",r:"암 4-6, 행 28, 시 49"},{d:16,w:"목",r:"암 7-9, 롬 1, 시 50"},{d:17,w:"금",r:"옵 1, 롬 2, 시 51"},{d:18,w:"토",r:"욘 1-4, 롬 3, 시 52"},{d:19,w:"일",r:"미 1-4, 롬 4, 시 53"},{d:20,w:"월",r:"미 5-7, 롬 5, 시 54"},{d:21,w:"화",r:"나 1-3, 롬 6, 시 55"},{d:22,w:"수",r:"합 1-3, 롬 7, 시 56"},{d:23,w:"목",r:"습 1-3, 롬 8, 시 57"},{d:24,w:"금",r:"학 1-2, 롬 9, 시 58"},{d:25,w:"토",r:"슥 1-3, 롬 10, 시 59"},{d:26,w:"일",r:"슥 4-6, 롬 11, 시 60"},{d:27,w:"월",r:"슥 7-9, 롬 12, 시 61"},{d:28,w:"화",r:"슥 10-12, 롬 13, 시 62"},{d:29,w:"수",r:"슥 13-14, 롬 14, 시 63"},{d:30,w:"목",r:"말 1-2, 롬 15, 시 64"},{d:31,w:"금",r:"말 3-4, 롬 16, 시 65"}]
+};
+
+// ===== 연도 =====
+// 2027년이 기본. 2026년은 기록 보관용으로, 열어 보면 앱을 닫을 때까지만 유지. 체크 기록은 해마다 따로 저장
+const today=new Date();
+const YEAR_KEY='bible_year';
+const YEAR=(()=>{
+  try{const [y,d]=(sessionStorage.getItem(YEAR_KEY)||'').split('|');if((y==='2026'||y==='2027')&&d===today.toDateString())return +y;}catch(e){}
+  return 2027;
+})();
+const IS_THIS_YEAR=today.getFullYear()===YEAR;
+function setYear(y){
+  if(y===YEAR)return;
+  try{sessionStorage.setItem(YEAR_KEY,`${y}|${today.toDateString()}`);}catch(e){}
+  location.reload();
+}
+document.title=`${YEAR} 성경읽기`;
+document.body.classList.add(`y${YEAR}`);
+document.getElementById('app-title').textContent=`${YEAR} 성경읽기`;
+(b=>{
+  b.textContent=YEAR===2026?'2027로':'2026 기록';
+  b.addEventListener('click',()=>setYear(YEAR===2026?2027:2026));
+})(document.getElementById('year-btn'));
+// 서버에서 그 해 기록이 있는 자리. 2026년은 처음 자리를 그대로 씀
+function yearPath(key){return `users/${key}${YEAR===2026?'':`/y${YEAR}`}`;}
+function yearOf(u){return (YEAR===2026?u:u&&u[`y${YEAR}`])||{};}
+
+const KEY=YEAR===2026?'bible2026_v9':`bible${YEAR}_v1`;
+const OWNER_KEY=`bible${YEAR}_owner`;
 let checked={};
 try{checked=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
-const today=new Date();
-let curMonth=today.getMonth()+1;
+let curMonth=IS_THIS_YEAR?today.getMonth()+1:(YEAR<today.getFullYear()?12:1);
 let curTab='tracker';
 let showDone=false;
 let openBooks={};
@@ -1680,7 +1732,7 @@ function submitAdminPasscode(){
 }
 function adminDeleteUser(key,name){
   if(!fbDb)return;
-  if(!confirm(`${name}님을 참여자 목록에서 삭제할까요?\n진도 기록이 모두 사라지며 되돌릴 수 없습니다.`))return;
+  if(!confirm(`${name}님을 참여자 목록에서 삭제할까요?\n2026년과 2027년 진도, 책갈피가 모두 사라지며 되돌릴 수 없습니다.`))return;
   fbDb.ref(`users/${key}`).remove().catch(()=>{alert('삭제 중 문제가 발생했어요.');});
   if(key===currentUserKey){
     currentUserName='';currentUserKey='';
@@ -1691,23 +1743,23 @@ function adminDeleteUser(key,name){
 }
 function adminResetUser(key,name){
   if(!fbDb)return;
-  if(!confirm(`${name}님의 읽기 진도를 모두 초기화할까요?`))return;
-  fbDb.ref(`users/${key}/checked`).set({}).catch(()=>{alert('초기화 중 문제가 발생했어요.');});
-  fbDb.ref(`users/${key}/updatedAt`).set(Date.now()).catch(()=>{});
+  if(!confirm(`${name}님의 ${YEAR}년 읽기 진도를 모두 초기화할까요?`))return;
+  fbDb.ref(`${yearPath(key)}/checked`).set({}).catch(()=>{alert('초기화 중 문제가 발생했어요.');});
+  fbDb.ref(`${yearPath(key)}/updatedAt`).set(Date.now()).catch(()=>{});
 }
 
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(checked));}catch(e){}
   if(fbDb&&currentUserKey){
-    fbDb.ref(`users/${currentUserKey}/checked`).set(checked).catch(()=>{});
-    fbDb.ref(`users/${currentUserKey}/updatedAt`).set(Date.now()).catch(()=>{});
+    fbDb.ref(`${yearPath(currentUserKey)}/checked`).set(checked).catch(()=>{});
+    fbDb.ref(`${yearPath(currentUserKey)}/updatedAt`).set(Date.now()).catch(()=>{});
   }
   updateTotalPct();
 }
 
 // ===== 성경 전체 N독 기록 =====
 // rounds: [{n:1, date:'2026.11.26'}, ...]  완료한 독(讀) 기록
-const ROUNDS_KEY='bible2026_rounds';
+const ROUNDS_KEY=`bible${YEAR}_rounds`;
 function normalizeRounds(r){
   if(!r)return[];
   const arr=Array.isArray(r)?r:Object.values(r);
@@ -1720,7 +1772,7 @@ let userRoundsRef=null;
 function saveRounds(){
   try{localStorage.setItem(ROUNDS_KEY,JSON.stringify(rounds));}catch(e){}
   if(fbDb&&currentUserKey){
-    fbDb.ref(`users/${currentUserKey}/rounds`).set(rounds.length?rounds:null).catch(()=>{});
+    fbDb.ref(`${yearPath(currentUserKey)}/rounds`).set(rounds.length?rounds:null).catch(()=>{});
   }
 }
 function currentRound(){return rounds.length+1;}
@@ -1771,12 +1823,14 @@ function updateRoundUI(){
 }
 
 const DATA={};
-Object.keys(RAW).forEach(m=>{
-  DATA[m]=RAW[m].map(e=>({d:e.d,w:e.w,sunday:false,items:parsePassages(e.r)}));
+const PLAN=YEAR===2026?RAW:RAW27;
+Object.keys(PLAN).forEach(m=>{
+  // comm: 그날 본문이 주일공동체 성경읽기인 날(2027년 토요일)
+  DATA[m]=PLAN[m].map(e=>({d:e.d,w:e.w,sunday:false,comm:YEAR!==2026&&e.w==='토',items:parsePassages(e.r)}));
 });
 
 const SUNDAY_DATA={};
-Object.keys(SUNDAY_RAW).forEach(m=>{
+if(YEAR===2026)Object.keys(SUNDAY_RAW).forEach(m=>{
   SUNDAY_DATA[m]=SUNDAY_RAW[m].map((e,idx)=>({
     id:`sun_${m}_${idx+1}`,
     sunday:true,
@@ -1811,6 +1865,7 @@ function getWeeksRaw(days){
 }
 
 function getWeeksFromList(list){
+  if(YEAR!==2026)return getWeeksRaw(list);
   const weeks=[];let cur=[];
   list.forEach((entry,idx)=>{
     cur.push(entry);
@@ -1867,12 +1922,38 @@ function getChapterKeyMap(){
   if(!_chapterKeyMapCache)_chapterKeyMapCache=buildChapterKeyMap();
   return _chapterKeyMapCache;
 }
+// 지금 몇 번째로 읽는 중인지(p, 0부터)와 장마다의 상태.
+// 2026년은 표에 두 번 나오는 장도 모두 체크해야 완료로 봄. 2027년은 읽을 때마다 한 번씩 셈
+function bookPass(book,obj){
+  obj=obj||checked;
+  const map=getChapterKeyMap()[book]||{},st={};
+  let p=Infinity,max=0;
+  Object.keys(map).forEach(c=>{
+    const keys=map[c],n=keys.filter(k=>obj[k]).length;
+    const x=st[c]={keys,goal:YEAR===2026?1:keys.length,n:YEAR===2026?(n===keys.length?1:0):n};
+    max=Math.max(max,x.goal);
+    if(x.n<x.goal)p=Math.min(p,x.n);
+  });
+  if(p===Infinity)p=Math.max(0,max-1);
+  let done=0,total=0;
+  Object.values(st).forEach(x=>{
+    x.done=x.n>p||x.n>=x.goal;
+    // 이번 차례에 해당하는 체크 칸
+    x.now=YEAR===2026?x.keys:[[...x.keys.filter(k=>obj[k]),...x.keys.filter(k=>!obj[k])][Math.min(p,x.goal-1)]];
+    if(x.goal>p){total++;if(x.done)done++;}
+  });
+  return{p,max,st,done,total};
+}
+function passNote(ps){return ps.max>1?`${ps.max===2?'두':'세'} 번 읽는 책 · 지금 ${ps.p+1}번째`:'';}
 function computeBookStats(checkedObj){
   checkedObj=checkedObj||checked;
   const chapMap=getChapterKeyMap(),books={};
   Object.keys(chapMap).forEach(book=>{
     const chapObj=chapMap[book];let done=0,total=0;
-    Object.values(chapObj).forEach(keys=>{total++;if(keys.every(k=>checkedObj[k]))done++;});
+    Object.values(chapObj).forEach(keys=>{
+      if(YEAR===2026){total++;if(keys.every(k=>checkedObj[k]))done++;}
+      else{total+=keys.length;done+=keys.filter(k=>checkedObj[k]).length;}
+    });
     books[book]={done,total,isOT:isOT(book),chapMap:chapObj};
   });
   return books;
@@ -1915,12 +1996,13 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
     const dotClass=pct===0?'':(pct===100?`full-${type}`:`partial-${type}`);
     const isOpen=!!openState[name];
     let chapHtml='';
+    const ps=bookPass(name,checkedObj);
     if(totalChaps>0){
       const chapMap=b?b.chapMap:{};
       for(let c=1;c<=totalChaps;c++){
         const keys=chapMap[c];
         if(!keys)chapHtml+=`<div class="chap not-in-plan" data-book="${name}" data-chap="${c}">${c}</div>`;
-        else{const done=keys.every(k=>checkedObj[k]);chapHtml+=`<div class="chap ${done?`done-${type}`:'todo'}" data-book="${name}" data-chap="${c}">${c}</div>`;}
+        else{const done=ps.st[c].done;chapHtml+=`<div class="chap ${done?`done-${type}`:'todo'}" data-book="${name}" data-chap="${c}">${c}</div>`;}
       }
     }
     html+=`<div class="book-item${isOpen?' open':''}" data-book="${name}">
@@ -1929,6 +2011,7 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
         <div class="chapter-label"><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${type==='ot'?'#E7F1EB':'#E6ECF7'};border:1px solid ${type==='ot'?'#9CC3AE':'#B4C3E0'};margin-right:4px;vertical-align:middle;"></span>완료</span>
           <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ffffff;border:1px solid #D3D8E3;margin-right:4px;vertical-align:middle;"></span>미완료</span>
+          ${passNote(ps)?`<span class="pass-note">${passNote(ps)}</span>`:''}
         </span></div>
         <div class="chaps">${chapHtml}</div>
       </div>
@@ -2258,12 +2341,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeIntro();closeS
 function bookUnit(book){return book==='시'?'편':'장';}
 function bookFullName(book){return TTS_BOOKS[GOODTV_BOOKS.indexOf(book)]||book;}
 function bookReadBtnHtml(book){
-  const map=getChapterKeyMap()[book]||{},total=BOOK_CHAPTERS[book]||0;
+  const st=bookPass(book).st,total=BOOK_CHAPTERS[book]||0;
   // 읽기표에 있는 장 가운데 아직 안 읽은 첫 장부터. 모두 읽었으면 1장부터
   let first=0,any=false;
   for(let c=1;c<=total;c++){
-    if(!map[c])continue;
-    if(map[c].every(k=>checked[k]))any=true;
+    if(!st[c])continue;
+    if(st[c].done)any=true;
     else if(!first)first=c;
   }
   const from=any&&first?first:1;
@@ -2271,8 +2354,8 @@ function bookReadBtnHtml(book){
 }
 function openBookReader(book,chap){
   closeCk();
-  const map=getChapterKeyMap()[book]||{},total=BOOK_CHAPTERS[book]||0,list=[];
-  for(let c=1;c<=total;c++)list.push({passage:`${book} ${c}`,keys:map[c]||[]});
+  const st=bookPass(book).st,total=BOOK_CHAPTERS[book]||0,list=[];
+  for(let c=1;c<=total;c++)list.push({passage:`${book} ${c}`,keys:st[c]?st[c].now:[]});
   openReaderList(list,Math.max(0,Math.min(total,chap||1)-1),{
     title:`${bookFullName(book)} · ${total}${bookUnit(book)}`,
     groups:list.map((_,i)=>({label:`${i+1}${bookUnit(book)}`,firstIdx:i}))
@@ -2283,20 +2366,20 @@ function renderCheckBooks(){
   const books=computeBookStats();
   [['ot',OT_ORDER],['nt',NT_ORDER]].forEach(([t,order])=>{
     document.getElementById(`check-${t}-books`).innerHTML=order.map(name=>{
-      const v=books[name]||{done:0,total:0},full=v.total&&v.done===v.total;
-      return `<button class="ck-book${full?' done':v.done?' part':''}" data-ck-book="${name}" aria-label="${bookFullName(name)} ${v.done}/${v.total}"><b>${name}</b><small>${full?'✓':`${v.done}/${v.total}`}</small></button>`;
+      const v=books[name]||{done:0,total:0},full=v.total&&v.done===v.total,ps=bookPass(name);
+      return `<button class="ck-book${full?' done':v.done?' part':''}" data-ck-book="${name}" aria-label="${bookFullName(name)} ${ps.p?`${ps.p+1}번째 `:''}${ps.done}/${ps.total}"><b>${name}${ps.p&&!full?`<sup>${ps.p+1}</sup>`:''}</b><small>${full?'✓':`${ps.done}/${ps.total}`}</small></button>`;
     }).join('');
   });
   if(ckBook)renderCkSheet();
 }
 function renderCkSheet(){
-  const book=ckBook,map=getChapterKeyMap()[book]||{},total=BOOK_CHAPTERS[book]||0,type=isOT(book)?'ot':'nt';
+  const book=ckBook,ps=bookPass(book),total=BOOK_CHAPTERS[book]||0,type=isOT(book)?'ot':'nt';
   let html='';
   for(let c=1;c<=total;c++){
-    const cls=!map[c]?'not-in-plan':map[c].every(k=>checked[k])?`done-${type}`:'todo';
+    const cls=!ps.st[c]?'not-in-plan':ps.st[c].done?`done-${type}`:'todo';
     html+=`<button class="chap ${cls}" data-book="${book}" data-chap="${c}">${c}</button>`;
   }
-  document.getElementById('ck-title').textContent=bookFullName(book);
+  document.getElementById('ck-title').innerHTML=`${bookFullName(book)}${passNote(ps)?` <small class="pass-note">${passNote(ps)}</small>`:''}`;
   document.getElementById('ck-body').innerHTML=`${introLineHtml(book)}${bookReadBtnHtml(book)}<div class="ck-chaps">${html}</div>`;
 }
 function openCkBook(book){
@@ -2333,8 +2416,8 @@ function monthStatus(m){
     if(!entry.sunday)lastD=entry.d;
     const keys=entry.items.map((_,i)=>entryKey(m,entry,i));
     const left=entry.items.filter((_,i)=>!checked[keys[i]]);
-    return{m,fkey:entryFkey(m,entry),keys:keys.filter(k=>!checked[k]),sunday:entry.sunday,total:keys.length,left,
-      past:new Date(2026,m-1,lastD)<today0,label:entry.sunday?entry.label:`${m}/${entry.d}(${entry.w})`};
+    return{m,fkey:entryFkey(m,entry),keys:keys.filter(k=>!checked[k]),sunday:entry.sunday||entry.comm,total:keys.length,left,
+      past:new Date(YEAR,m-1,lastD)<today0,label:entry.sunday?entry.label:`${m}/${entry.d}(${entry.w})`};
   });
 }
 function renderMonthStats(){
@@ -2414,17 +2497,17 @@ function onCheckChapTap(book,chap){
   const name=chapName(book,chap);
   const keys=(getChapterKeyMap()[book]||{})[chap];
   if(!keys){showCkMsg(`${name}은 읽기표에 없는 장이라 체크할 수 없어요.`,[readAction(book,chap)]);return;}
-  const before=keys.filter(k=>checked[k]);
-  const willCheck=before.length<keys.length;
-  keys.forEach(k=>{if(willCheck)checked[k]=true;else delete checked[k];});
+  const before=keys.filter(k=>checked[k]),ps=bookPass(book),now=ps.st[chap].now;
+  const willCheck=!now.every(k=>checked[k]);
+  now.forEach(k=>{if(willCheck)checked[k]=true;else delete checked[k];});
   save();renderMonth();
-  const entries=entriesForKeys(keys);
+  const entries=entriesForKeys(now),next=bookPass(book).p>ps.p?` ${bookFullName(book)} ${ps.p+1}번째 읽기를 마쳤어요. 이제 ${ps.p+2}번째입니다.`:'';
   const undo={label:'되돌리기',run:()=>{
     keys.forEach(k=>{if(before.includes(k))checked[k]=true;else delete checked[k];});
     save();renderMonth();
     showCkMsg(`${name} · 되돌렸어요`,[readAction(book,chap)]);
   }};
-  showCkMsg(`${name} ${willCheck?'✓ 읽음으로 체크했어요':'체크를 해제했어요'} · ${entries.map(en=>en.label).join(', ')}`,[undo].concat(goActions(entries),[readAction(book,chap)]));
+  showCkMsg(`${name} ${willCheck?'✓ 읽음으로 체크했어요':'체크를 해제했어요'} · ${entries.map(en=>en.label).join(', ')}${next}`,[undo].concat(goActions(entries),[readAction(book,chap)]));
 }
 function goToEntry(en){
   closeCk();
@@ -2509,8 +2592,8 @@ function renderMonth(){
   renderTodayBible();
   renderTodayYoutube();
   const list=buildMonthList(curMonth);
-  const todayD=today.getDate(),isThisMonth=curMonth===today.getMonth()+1;
-  document.getElementById('month-label').textContent=`2026년 ${MONTHS[curMonth-1]}`;
+  const todayD=today.getDate(),isThisMonth=IS_THIS_YEAR&&curMonth===today.getMonth()+1;
+  document.getElementById('month-label').textContent=`${YEAR}년 ${MONTHS[curMonth-1]}`;
   let totalItems=0,doneItems=0;
   list.forEach(entry=>{const s=getEntryState(curMonth,entry);totalItems+=s.total;doneItems+=s.done;});
   const pct=totalItems?Math.round(doneItems/totalItems*100):0;
@@ -2554,22 +2637,23 @@ function renderMonth(){
       const forceOpen=!!forceOpenDays[fkey];
       const showCollapsed=allDone&&!isToday&&!forceOpen&&!showDone;
 
-      const sundayClass=isSunday?' sunday-row':'';
+      const isComm=isSunday||entry.comm,commTag=entry.comm?'<span class="comm-tag">주일공동체</span>':'';
+      const sundayClass=isComm?' sunday-row':'';
       const doneClass=allDone?' done-row':'';
       const todayClass=isToday?' today-row':'';
 
       if(showCollapsed){
-        const miniChips=entry.items.map(item=>`<span class="mini-chip${isSunday?' sunday-mc':''}">${item}</span>`).join('');
+        const miniChips=entry.items.map(item=>`<span class="mini-chip${isComm?' sunday-mc':''}">${item}</span>`).join('');
         const badgeText=isSunday?'주일':'✓';
         const label=isSunday?entry.label:`${curMonth}/${entry.d}(${entry.w})`;
         html+=`<div class="day-row${doneClass}${sundayClass} collapsed" data-fkey="${fkey}">
           <div class="dbadge">${badgeText}</div>
-          <span class="dlabel">${label}</span>
+          <span class="dlabel">${label}${commTag}</span>
           <div class="inline-chips">${miniChips}</div>
           <span class="expand-icon">▶</span>
         </div>`;
       } else {
-        const chipClass=isSunday?' sunday-chip':'';
+        const chipClass=isComm?' sunday-chip':'';
         const readerItemsAttr=entry.items.join('|');
         const chipsHtml=entry.items.map((item,i)=>{
           const k=entryKey(curMonth,entry,i),isDone=!!checked[k];
@@ -2589,7 +2673,7 @@ function renderMonth(){
         }
         html+=`<div class="day-row${doneClass}${sundayClass}${todayClass}">
           <div class="dbadge">${badgeText}</div>
-          <span class="dlabel">${label}${todayTagHtml}</span>
+          <span class="dlabel">${label}${todayTagHtml}${commTag}</span>
           <div class="inline-chips">${chipsHtml}</div>
           <div class="day-controls">${ctrlHtml}</div>
         </div>`;
@@ -2840,11 +2924,11 @@ function openReaderList(list,startIdx,opts){
 
 // ----- 날짜별 연속 읽기 (한 주 / 한 달 / 1년 전체) -----
 function pushReaderEntries(m,entries,list,groups,groupMode){
-  const isThisMonth=today.getFullYear()===2026&&today.getMonth()+1===m;
+  const isThisMonth=IS_THIS_YEAR&&today.getMonth()+1===m;
   if(groupMode==='month')groups.push({label:`${m}월`,firstIdx:list.length});
   entries.forEach(entry=>{
     const isToday=!entry.sunday&&isThisMonth&&entry.d===today.getDate();
-    const date=entry.sunday?`${m}월 ${entry.label}`:`${m}/${entry.d}(${entry.w})`;
+    const date=entry.sunday?`${m}월 ${entry.label}`:`${m}/${entry.d}(${entry.w})${entry.comm?' 주일공동체':''}`;
     if(groupMode==='day'){
       groups.push({label:entry.sunday?`주일 ${entry.label.replace(/[^0-9]/g,'')}주`:(isToday?'오늘':`${entry.d}(${entry.w})`),firstIdx:list.length,isToday});
     }
@@ -2869,7 +2953,7 @@ function openWeekReader(m,wi){
 }
 function openThisWeekReader(){
   let m=curMonth,wi=0;
-  if(today.getFullYear()===2026){
+  if(IS_THIS_YEAR){
     m=today.getMonth()+1;
     const weeks=getWeeksFromList(buildMonthList(m));
     wi=Math.max(0,weeks.findIndex(w=>w.some(e=>!e.sunday&&e.d===today.getDate())));
@@ -2879,13 +2963,13 @@ function openThisWeekReader(){
 function openMonthReader(m){
   const list=[],groups=[];
   pushReaderEntries(m,buildMonthList(m),list,groups,'day');
-  openReaderList(list,findTodayIdx(list),{title:`${m}월 성경 · ${list.length}장`,groups,bookTitle:`2026년 ${m}월`});
+  openReaderList(list,findTodayIdx(list),{title:`${m}월 성경 · ${list.length}장`,groups,bookTitle:`${YEAR}년 ${m}월`});
 }
 function openYearReader(){
   const list=[],groups=[];
   for(let m=1;m<=12;m++)pushReaderEntries(m,buildMonthList(m),list,groups,'month');
   // 1년 전체를 책으로 볼 때는 한 달씩 한 권으로 묶음
-  openReaderList(list,findTodayIdx(list),{title:`2026 1년 전체 · ${list.length.toLocaleString()}장`,groups,bookByGroup:true});
+  openReaderList(list,findTodayIdx(list),{title:`${YEAR} 1년 전체 · ${list.length.toLocaleString()}장`,groups,bookByGroup:true});
 }
 
 function closeReader(){
@@ -3187,10 +3271,10 @@ function buildBookContent(){
   if(multiDay){
     const dated=items.filter(it=>it.date&&!it.sunday);
     const span=dated.length?`${dated[0].date} – ${dated[dated.length-1].date}`:'';
-    const title=readerOpts.bookByGroup?`2026년 ${readerGroups[bookRangeGroup].label}${readerOpts.bookNote||''}`:(readerOpts.bookTitle||readerOpts.title||'성경읽기');
+    const title=readerOpts.bookByGroup?`${YEAR}년 ${readerGroups[bookRangeGroup].label}${readerOpts.bookNote||''}`:(readerOpts.bookTitle||readerOpts.title||'성경읽기');
     html+=`<section class="bk-cover">
       <div class="bk-cover-icon">📖</div>
-      <p class="kicker">2026 성경읽기 · 온누리 공동체</p>
+      <p class="kicker">${YEAR} 성경읽기 · 온누리 공동체</p>
       <h1>${escHtml(title)}</h1>
       <p class="cmeta">${escHtml(span)}<br>${items.length}장</p>
       <p class="chint">좌우로 넘기거나 화면 양끝을 눌러 페이지를 넘깁니다.</p>
@@ -3751,9 +3835,8 @@ function renderContinuousCard(){
 function renderTodayYoutube() {
   const wrap = document.getElementById('today-youtube-wrap');
   if (!wrap) return;
-  const tYear = today.getFullYear();
-  // 2026년이 아니면 카드 숨김
-  if (tYear !== 2026) { wrap.innerHTML = ''; return; }
+  // 유튜브 재생목록은 2026년 것만 있음
+  if (YEAR !== 2026 || !IS_THIS_YEAR) { wrap.innerHTML = ''; return; }
   const tMonth = today.getMonth() + 1;
   const tDay = today.getDate();
   const dayEntries = (DATA[tMonth] || []).filter(e => e.d === tDay);
@@ -3784,8 +3867,7 @@ function renderTodayYoutube() {
 function renderTodayBible() {
   const wrap = document.getElementById('today-bible-wrap');
   if (!wrap) return;
-  const tYear = today.getFullYear();
-  if (tYear !== 2026) { wrap.innerHTML = ''; return; }
+  if (!IS_THIS_YEAR) { wrap.innerHTML = ''; return; }
   const tMonth = today.getMonth() + 1;
   const tDay = today.getDate();
   const dayEntries = (DATA[tMonth] || []).filter(e => e.d === tDay);
@@ -3863,9 +3945,9 @@ function attachUserSync(){
   if(userCheckedRef)userCheckedRef.off();
   if(userRoundsRef)userRoundsRef.off();
   attachMarksSync(key);
-  userCheckedRef=fbDb.ref(`users/${key}/checked`);
-  userRoundsRef=fbDb.ref(`users/${key}/rounds`);
-  fbDb.ref(`users/${key}`).once('value').then(snap=>{
+  userCheckedRef=fbDb.ref(`${yearPath(key)}/checked`);
+  userRoundsRef=fbDb.ref(`${yearPath(key)}/rounds`);
+  fbDb.ref(yearPath(key)).once('value').then(snap=>{
     if(key!==currentUserKey)return;
     const val=snap.val()||{};
     const remoteChecked=val.checked||{};
@@ -3876,11 +3958,15 @@ function attachUserSync(){
       checked=remoteChecked;
       rounds=normalizeRounds(val.rounds);
       try{localStorage.setItem(KEY,JSON.stringify(checked));localStorage.setItem(ROUNDS_KEY,JSON.stringify(rounds));}catch(e){}
+    } else if(YEAR!==2026&&![null,key].includes(localStorage.getItem(OWNER_KEY))){
+      // 이 기기에서 다른 이름으로 체크한 기록은 섞지 않음
+      checked={};rounds=[];
+      try{localStorage.setItem(KEY,'{}');localStorage.setItem(ROUNDS_KEY,'[]');}catch(e){}
     } else if(Object.keys(checked).length||rounds.length){
       // 처음 등록하는 이름: 이 기기에 있던 진도를 업로드
       userCheckedRef.set(checked).catch(()=>{});
       if(rounds.length)userRoundsRef.set(rounds).catch(()=>{});
-      fbDb.ref(`users/${key}/updatedAt`).set(Date.now()).catch(()=>{});
+      fbDb.ref(`${yearPath(key)}/updatedAt`).set(Date.now()).catch(()=>{});
     }
     renderMonth();if(curTab==='stats')renderStats();updateTotalPct();
     // 이후 다른 기기에서 바뀌는 내용을 실시간 반영
@@ -3894,6 +3980,7 @@ function attachUserSync(){
       try{localStorage.setItem(ROUNDS_KEY,JSON.stringify(rounds));}catch(e){}
       renderMonth();if(curTab==='stats')renderStats();updateTotalPct();
     });
+    try{localStorage.setItem(OWNER_KEY,key);}catch(e){}
   }).catch(()=>{});
   attachLeaderboardSync();
 }
@@ -3908,6 +3995,7 @@ function attachLeaderboardSync(){
 
 // ===== 참여자 진도 목록 (함께 읽기 탭) =====
 function renderLeaderboard(){
+  document.getElementById('social-title').textContent=`${YEAR}년 참여자 진도`;
   const box=document.getElementById('leaderboard-list');
   if(!box)return;
   if(!fbDb){
@@ -3915,9 +4003,9 @@ function renderLeaderboard(){
     return;
   }
   const rows=Object.keys(lastUsersSnapshot).map(key=>{
-    const u=lastUsersSnapshot[key]||{};
-    const prog=computeOverallProgress(u.checked||{});
-    return{key,name:u.name||key,rounds:normalizeRounds(u.rounds).length,...prog};
+    const u=lastUsersSnapshot[key]||{},y=yearOf(u);
+    const prog=computeOverallProgress(y.checked||{});
+    return{key,name:u.name||key,rounds:normalizeRounds(y.rounds).length,...prog};
   }).sort((a,b)=>b.rounds-a.rounds||b.pct-a.pct||b.done-a.done);
   if(!rows.length){
     box.innerHTML='<div class="leaderboard-empty">아직 등록된 참여자가 없어요.</div>';
@@ -3942,8 +4030,8 @@ function renderLeaderboard(){
     row.addEventListener('click',(e)=>{
       if(e.target.closest('[data-admin]'))return;
       const key=row.dataset.key;
-      const u=lastUsersSnapshot[key]||{};
-      openUserStats(u.name||key,u.checked||{},normalizeRounds(u.rounds));
+      const u=lastUsersSnapshot[key]||{},y=yearOf(u);
+      openUserStats(u.name||key,y.checked||{},normalizeRounds(y.rounds));
     });
   });
   box.querySelectorAll('[data-admin="delete"]').forEach(btn=>{
