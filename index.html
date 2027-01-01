@@ -1213,14 +1213,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .book-read-btn { display: block; width: 100%; min-height: 42px; margin: 2px 0 12px; border: none; border-radius: 8px; background: var(--cover); color: #fff; font-size: 14px; font-weight: 500; font-family: var(--font-sans); cursor: pointer; }
 .book-read-btn:active { opacity: 0.8; }
 
-.jump-row { display: flex; align-items: center; flex-shrink: 0; background: #F6F7FB; }
-.jump-row .reader-jump { flex: 1; min-width: 0; }
-.reader-all { flex-shrink: 0; margin: 6px 14px 6px 8px; min-height: 36px; padding: 5px 12px; border: 1px solid #3F7D5E; border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: #2C5E45; white-space: nowrap; cursor: pointer; }
+.reader-all { display: block; width: calc(100% - 32px); max-width: 420px; min-height: 50px; margin: 26px auto 34px; padding: 5px 12px; border: 1px solid #3F7D5E; border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 16px; font-weight: 600; color: #2C5E45; white-space: nowrap; cursor: pointer; }
 .reader-all.done { background: #3F7D5E; color: #fff; }
 .reader-all[hidden] { display: none; }
-.reader-all.end { display: block; width: calc(100% - 32px); max-width: 420px; min-height: 50px; margin: 26px auto 34px; font-size: 16px; }
+#bookflow .reader-all { width: 100%; margin: 22px auto 4px; break-inside: avoid; }
 .reader-item-header .reader-item-title { font-size: 17px; }
-.jump-row .reader-all { padding: 5px 9px; margin-left: auto; margin-right: 10px; }
 .pl-total { margin-left: 6px; font-family: var(--font-sans); font-size: 0.72em; font-weight: 400; color: var(--color-text-secondary); white-space: nowrap; }
 .home-btn { border: none; padding: 8px 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
 .home-btn:active { opacity: 0.65; }
@@ -1637,7 +1634,7 @@ body:not(.y2027) .only-2027 { display: none; }
     </div>
   </div>
   <div class="reader-versions" id="reader-versions"></div>
-  <div class="jump-row"><div class="reader-jump" id="reader-jump"></div><button class="reader-all" data-read-all hidden></button></div>
+  <div class="reader-jump" id="reader-jump"></div>
   <div class="reader-col-labels" id="reader-col-labels"></div>
   <div class="reader-list" id="reader-list"></div>
   <div class="reader-book" id="reader-book">
@@ -3338,7 +3335,7 @@ function renderReadAll(){
   document.querySelectorAll('[data-read-all]').forEach(b=>{
     b.hidden=!ok;
     b.classList.toggle('done',done);
-    b.textContent=done?'✓ 모두 읽음':b.classList.contains('end')?'모두 읽음으로 표시':'모두 읽음';
+    b.textContent=done?'✓ 모두 읽음':'모두 읽음으로 표시';
   });
 }
 function toggleReadAll(){
@@ -3477,8 +3474,9 @@ function buildBookContent(){
       <div class="bk-verses${n===2?' cols-2':''}${n===3?' cols-3':''}" id="bk-verses-${i}">${bodyHtml(i)}</div>
     </section>`;
   });
-  if(items.length)html+='</article>';
+  if(items.length)html+=`${b>=readerItems.length&&readAllOk()?'<button class="reader-all" data-read-all></button>':''}</article>`;
   document.getElementById('bookflow').innerHTML=html;
+  renderReadAll();
 }
 
 function updateBookItem(i){
@@ -3611,7 +3609,7 @@ function renderReader(startIdx){
     </div>`;
   }).join('');
   const listEl=document.getElementById('reader-list');
-  listEl.innerHTML=listHtml+(readAllOk()?'<button class="reader-all end" data-read-all></button>':'');
+  listEl.innerHTML=listHtml+(readAllOk()?'<button class="reader-all" data-read-all></button>':'');
   readAllSnap=null;
   renderReadAll();
   listEl.onscroll=onReaderScroll;
