@@ -237,7 +237,7 @@ body.y2026 .header { background: #59606F; }
 .lb-me-tag { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 4px; background: #2F4B85; color: #fff; margin-left: 2px; }
 .lb-bar-wrap { flex: 1; height: 6px; border-radius: 4px; overflow: hidden; background: var(--color-border-tertiary); }
 .lb-bar { height: 100%; border-radius: 4px; background: #4A6FB3; transition: width 0.3s; }
-.lb-pct { font-size: 12px; font-weight: 600; color: var(--color-text-primary); width: 36px; text-align: right; flex-shrink: 0; }
+.lb-pct { font-size: 12px; font-weight: 600; color: var(--color-text-primary); width: 44px; text-align: right; flex-shrink: 0; }
 .lb-chevron { font-size: 16px; color: var(--color-text-tertiary); flex-shrink: 0; }
 
 /* 참여자 권별 달성률 보기 오버레이 */
@@ -353,7 +353,7 @@ body.y2026 .header { background: #59606F; }
 .book-bar-wrap { flex: 1; height: 5px; border-radius: 4px; overflow: hidden; background: var(--color-border-tertiary); }
 .book-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
 .ot-bar{background:#3F7D5E;}.nt-bar{background:#4A6FB3;}
-.book-pct { font-size: 12px; font-weight: 600; color: var(--color-text-primary); width: 36px; text-align: right; flex-shrink: 0; }
+.book-pct { font-size: 12px; font-weight: 600; color: var(--color-text-primary); width: 44px; text-align: right; flex-shrink: 0; }
 .book-fraction { font-size: 11px; color: var(--color-text-secondary); width: 38px; text-align: right; flex-shrink: 0; }
 .expand-arrow { font-size: 10px; color: var(--color-text-secondary); flex-shrink: 0; transition: transform 0.2s; }
 .book-item.open .expand-arrow { transform: rotate(180deg); }
@@ -1237,6 +1237,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #4A6FB3; outline-offs
 .tc-top { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--color-text-secondary); }
 .tc-top b { font-family: var(--font-serif); font-size: 17px; color: var(--cover); }
 .tc-top span:last-child { margin-left: auto; font-weight: 500; }
+.tc-top { flex-wrap: wrap; row-gap: 0; }
+.tc-top > * { white-space: nowrap; }
 .tc-top .late { color: var(--ribbon); }
 .tc-top .good { color: #2C5E45; }
 .tc-pass { margin: 6px 0 11px; font-size: 18px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); }
@@ -2125,17 +2127,20 @@ function computeBookStats(checkedObj){
   });
   return books;
 }
+// 달성률은 소수 첫째 자리까지. 조금이라도 읽었으면 0.1%부터, 100%는 모두 읽었을 때만
+function pctOf(done,total){return !total||!done?0:Math.max(0.1,Math.floor(done*1000/total)/10);}
+function pctTxt(p){return `${p===0||p===100?p:p.toFixed(1)}%`;}
 function computeOverallProgress(checkedObj){
   const books=computeBookStats(checkedObj);
   let total=0,done=0;
   Object.values(books).forEach(v=>{total+=v.total;done+=v.done;});
-  return{total,done,pct:total?Math.round(done/total*100):0};
+  return{total,done,pct:pctOf(done,total)};
 }
 
 function updateTotalPct(){
   const{pct}=computeOverallProgress();
   const badge=document.getElementById('total-pct-badge');
-  if(badge){badge.textContent=`${currentRound()}독 ${pct}%`;}
+  if(badge){badge.textContent=`${currentRound()}독 ${pctTxt(pct)}`;}
   updateRoundUI();
 }
 
@@ -2159,7 +2164,7 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
   order.forEach(name=>{
     const b=books[name],totalChaps=BOOK_CHAPTERS[name]||0;
     const planDone=b?b.done:0,planTotal=b?b.total:0;
-    const pct=planTotal?Math.round(planDone/planTotal*100):0;
+    const pct=pctOf(planDone,planTotal);
     const dotClass=pct===0?'':(pct===100?`full-${type}`:`partial-${type}`);
     const isOpen=!!openState[name];
     let chapHtml='';
@@ -2173,7 +2178,7 @@ function renderBookListInto(containerEl,order,type,books,checkedObj,openState,on
       }
     }
     html+=`<div class="book-item${isOpen?' open':''}" data-book="${name}">
-      <div class="book-header"><div class="book-dot ${dotClass}"></div><span class="book-name">${name}</span><div class="book-bar-wrap"><div class="book-bar-fill ${type}-bar" style="width:${pct}%"></div></div><span class="book-pct">${pct}%</span><span class="book-fraction">${planDone}/${planTotal}</span><span class="expand-arrow">▼</span></div>
+      <div class="book-header"><div class="book-dot ${dotClass}"></div><span class="book-name">${name}</span><div class="book-bar-wrap"><div class="book-bar-fill ${type}-bar" style="width:${pct}%"></div></div><span class="book-pct">${pctTxt(pct)}</span><span class="book-fraction">${planDone}/${planTotal}</span><span class="expand-arrow">▼</span></div>
       <div class="chapter-grid">
         <div class="chapter-label"><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${type==='ot'?'#E7F1EB':'#E6ECF7'};border:1px solid ${type==='ot'?'#9CC3AE':'#B4C3E0'};margin-right:4px;vertical-align:middle;"></span>완료</span>
@@ -2597,7 +2602,7 @@ function renderMonthStats(){
     const missed=es.filter(e=>e.past&&e.left.length),waiting=es.filter(e=>!e.past&&e.left.length);
     const miss=missed.reduce((t,e)=>t+e.left.length,0);
     missAll+=miss;
-    const pct=total?Math.floor((total-left)/total*100):0;
+    const pct=pctOf(total-left,total);
     const badge=miss?`<span class="mstat-badge">안 읽음 ${miss}</span>`:(left?'<span class="mstat-badge wait">예정</span>':'<span class="mstat-badge ok">✓ 완료</span>');
     const cells=es.map(e=>{
       const c=!e.left.length?'done':(e.left.length<e.total?(e.past?'part':'wait-part'):(e.past?'miss':''));
@@ -2612,7 +2617,7 @@ function renderMonthStats(){
     }
     html+=`<div class="mstat${openMonths[m]?' open':''}">
       <button class="mstat-head" data-mopen="${m}" aria-expanded="${!!openMonths[m]}">
-        <span class="mstat-top"><span class="mstat-name">${m}월</span>${badge}<span class="mstat-nums"><b>${pct}%</b>${total-left}/${total}</span><span class="mstat-arrow">▼</span></span>
+        <span class="mstat-top"><span class="mstat-name">${m}월</span>${badge}<span class="mstat-nums"><b>${pctTxt(pct)}</b>${total-left}/${total}</span><span class="mstat-arrow">▼</span></span>
         <span class="mstat-cells">${cells}</span>
       </button>
       <div class="mstat-body">${body}</div>
@@ -2696,11 +2701,11 @@ function renderStats(){
   const books=computeBookStats();
   let otD=0,otT=0,ntD=0,ntT=0;
   Object.values(books).forEach(v=>{if(v.isOT){otD+=v.done;otT+=v.total;}else{ntD+=v.done;ntT+=v.total;}});
-  const otP=otT?Math.round(otD/otT*100):0,ntP=ntT?Math.round(ntD/ntT*100):0;
-  document.getElementById('ot-pct').textContent=otP+'%';
+  const otP=pctOf(otD,otT),ntP=pctOf(ntD,ntT);
+  document.getElementById('ot-pct').textContent=pctTxt(otP);
   document.getElementById('ot-counts').textContent=`${otD} / ${otT} 장 완료`;
   document.getElementById('ot-bar').style.width=otP+'%';
-  document.getElementById('nt-pct').textContent=ntP+'%';
+  document.getElementById('nt-pct').textContent=pctTxt(ntP);
   document.getElementById('nt-counts').textContent=`${ntD} / ${ntT} 장 완료`;
   document.getElementById('nt-bar').style.width=ntP+'%';
   renderBookListInto(document.getElementById('ot-books'),OT_ORDER,'ot',books,checked,openBooks,renderStats,onStatsChapTap);
@@ -2729,11 +2734,11 @@ function renderUserStatsOverlay(){
   const books=computeBookStats(viewerChecked);
   let otD=0,otT=0,ntD=0,ntT=0;
   Object.values(books).forEach(v=>{if(v.isOT){otD+=v.done;otT+=v.total;}else{ntD+=v.done;ntT+=v.total;}});
-  const otP=otT?Math.round(otD/otT*100):0,ntP=ntT?Math.round(ntD/ntT*100):0;
-  document.getElementById('viewer-ot-pct').textContent=otP+'%';
+  const otP=pctOf(otD,otT),ntP=pctOf(ntD,ntT);
+  document.getElementById('viewer-ot-pct').textContent=pctTxt(otP);
   document.getElementById('viewer-ot-counts').textContent=`${otD} / ${otT} 장 완료`;
   document.getElementById('viewer-ot-bar').style.width=otP+'%';
-  document.getElementById('viewer-nt-pct').textContent=ntP+'%';
+  document.getElementById('viewer-nt-pct').textContent=pctTxt(ntP);
   document.getElementById('viewer-nt-counts').textContent=`${ntD} / ${ntT} 장 완료`;
   document.getElementById('viewer-nt-bar').style.width=ntP+'%';
   renderBookListInto(document.getElementById('viewer-ot-books'),OT_ORDER,'ot',books,viewerChecked,viewerOpenBooks,renderUserStatsOverlay);
@@ -2759,10 +2764,10 @@ function renderMonth(){
   document.getElementById('month-label').textContent=`${YEAR}년 ${MONTHS[curMonth-1]}`;
   let totalItems=0,doneItems=0;
   list.forEach(entry=>{const s=getEntryState(curMonth,entry);totalItems+=s.total;doneItems+=s.done;});
-  const pct=totalItems?Math.round(doneItems/totalItems*100):0;
+  const pct=pctOf(doneItems,totalItems);
   document.getElementById('done-count').textContent=doneItems;
   document.getElementById('total-count').textContent=totalItems;
-  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('pct').textContent=pctTxt(pct);
   document.getElementById('pbar').style.width=pct+'%';
   const mad=getMonthAllDone(curMonth);
   document.getElementById('month-all-btn').textContent=mad?`${curMonth}월 전체 체크 풀기`:`${curMonth}월 전체를 읽음으로 표시`;
@@ -2785,7 +2790,7 @@ function renderMonth(){
     if(wi<nowWeek&&!showPast)return;
     let wT=0,wDn=0;
     wEntries.forEach(e=>{const s=getEntryState(curMonth,e);wT+=s.total;wDn+=s.done;});
-    const wP=wT?Math.round(wDn/wT*100):0,wAll=getWeekAllDoneFromEntries(curMonth,wEntries);
+    const wP=pctOf(wDn,wT),wAll=getWeekAllDoneFromEntries(curMonth,wEntries);
     html+=`<div class="week-group">
       <div class="week-header">
         <span class="week-label">${weekLabelOf(curMonth,wEntries,wi)}</span>
@@ -4250,7 +4255,7 @@ function renderLeaderboard(){
       <span class="lb-rank">${i+1}</span>
       <span class="lb-name">${r.name}</span>${isMe?'<span class="lb-me-tag">나</span>':''}${r.rounds?`<span class="lb-round">🏅${r.rounds}독</span>`:''}
       <div class="lb-bar-wrap"><div class="lb-bar" style="width:${r.pct}%"></div></div>
-      <span class="lb-pct">${r.pct}%</span>
+      <span class="lb-pct">${pctTxt(r.pct)}</span>
       ${adminHtml}
       <span class="lb-chevron">›</span>
     </div>`;
