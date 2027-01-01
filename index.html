@@ -2915,17 +2915,25 @@ function getYouTubeUrl() {
   return YOUTUBE_URL;
 }
 
-// ===== 성경 본문: GOODTV 온라인성경 (우리말성경 · 개역개정 · NIV) =====
+// ===== 성경 본문: GOODTV 온라인성경 (개역개정 · 우리말성경 · NIV) =====
 // 1) 같은 사이트의 /api/bible (Vercel 서버 함수, api/bible.js) 로 먼저 요청
 // 2) 실패하면 휴대폰 브라우저가 GOODTV에 직접 요청
 const GOODTV_BOOKS="창 출 레 민 신 수 삿 룻 삼상 삼하 열상 열하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계".split(' ');
-const BIBLE_VERSIONS=[{id:7,name:'우리말성경'},{id:0,name:'개역개정'},{id:5,name:'NIV'}];
-// 보여줄 번역본 (여러 개 선택 가능, 기본은 우리말성경만) — 선택은 다음에 열 때도 기억
-const VERSIONS_KEY='bible2026_versions';
+const BIBLE_VERSIONS=[{id:0,name:'개역개정'},{id:7,name:'우리말성경'},{id:5,name:'NIV'}];
+// 서버(api/bible.js)가 본문을 보내 주는 순서. 받은 뒤 위의 화면 순서로 바꿈
+const SERVER_VERSIONS=[7,0,5];
+// 보여줄 번역본 (여러 개 선택 가능, 기본은 개역개정만). 선택은 번역본 번호로 저장해 다음에 열 때도 기억
+const VERSIONS_KEY='bible_versions';
 let readerVersionSel=[0];
 try{
-  const v=JSON.parse(localStorage.getItem(VERSIONS_KEY)||'null');
-  if(Array.isArray(v)){const ok=v.filter(x=>Number.isInteger(x)&&x>=0&&x<BIBLE_VERSIONS.length);if(ok.length)readerVersionSel=[...new Set(ok)].sort();}
+  let ids=JSON.parse(localStorage.getItem(VERSIONS_KEY)||'null');
+  if(!Array.isArray(ids)){
+    // 예전에는 화면 순서로 저장함. 둘 이상 골라 둔 것만 이어받고, 우리말성경 하나(예전 기본값)는 개역개정으로 시작
+    const old=JSON.parse(localStorage.getItem('bible2026_versions')||'null');
+    ids=Array.isArray(old)&&!(old.length===1&&old[0]===0)?old.map(x=>SERVER_VERSIONS[x]):[];
+  }
+  const ok=BIBLE_VERSIONS.map((v,i)=>ids.includes(v.id)?i:-1).filter(i=>i>=0);
+  if(ok.length)readerVersionSel=ok;
 }catch(e){}
 const bibleCache={};
 
@@ -2949,7 +2957,7 @@ function parseChapterRef(passage){
 }
 
 function goodtvDirectUrl(code,chapter){
-  const v=BIBLE_VERSIONS.map(x=>x.id);
+  const v=SERVER_VERSIONS;
   return `https://api.goodtv.co.kr/onlinebible/bibleread/read-all?version1=${v[0]}&version2=${v[1]}&version3=${v[2]}&bible_code=${code}&jang=${chapter}`;
 }
 
@@ -2957,7 +2965,7 @@ function normalizeGoodtv(json){
   const d=json&&json.data&&json.data.data;
   if(!d)throw new Error('본문 데이터 형식이 올바르지 않습니다.');
   return['version1','version2','version3'].map((k,i)=>({
-    name:(d[k]&&d[k].version_name)||BIBLE_VERSIONS[i].name,
+    name:(d[k]&&d[k].version_name)||BIBLE_VERSIONS.find(v=>v.id===SERVER_VERSIONS[i]).name,
     verses:((d[k]&&d[k].content)||[]).map(c=>({n:c.jul,text:c.text}))
   }));
 }
@@ -2980,7 +2988,7 @@ function fetchChapter(passage){
       versions=normalizeGoodtv(await r.json());
     }
     if(!versions||!versions.length||!versions.some(v=>v.verses&&v.verses.length))throw new Error('본문이 비어 있습니다.');
-    return versions;
+    return BIBLE_VERSIONS.map(v=>versions[SERVER_VERSIONS.indexOf(v.id)]);
   })();
   bibleCache[key]=p;
   p.catch(()=>{delete bibleCache[key];});
@@ -3288,7 +3296,7 @@ function toggleReaderVersion(vi){
   sel=sel.sort((a,b)=>a-b);
   const anchor=captureScrollAnchor();
   readerVersionSel=sel;
-  try{localStorage.setItem(VERSIONS_KEY,JSON.stringify(sel));}catch(e){}
+  try{localStorage.setItem(VERSIONS_KEY,JSON.stringify(sel.map(x=>BIBLE_VERSIONS[x].id)));}catch(e){}
   renderReaderVersionBar();
   readerItems.forEach((_,i)=>{if(readerData[i]&&(readerData[i].data||readerData[i].err))renderReaderItemBody(i,false);});
   restoreScrollAnchor(anchor);
